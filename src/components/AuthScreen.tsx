@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Home } from 'lucide-react';
+import { CalendarDays, Home, KeyRound, Sparkles } from 'lucide-react';
 import { useAuth } from '../lib/AuthContext';
 import { isSupabaseConfigured } from '../lib/supabase';
 
@@ -152,40 +152,87 @@ export default function AuthScreen({ onSuccess, onDemoMode }: Props) {
 
   return (
     <div
-      className="min-h-dvh bg-gradient-to-br from-indigo-50 via-white to-violet-50 flex flex-col items-center"
+      className="min-h-dvh flex flex-col items-center relative"
       style={{
+        background: [
+          'radial-gradient(560px 480px at 12% 8%, #d5dae5 0%, rgba(213,218,229,0) 100%)',
+          'radial-gradient(700px 560px at 96% 12%, #ccd6e7 0%, rgba(204,214,231,0) 100%)',
+          'radial-gradient(900px 700px at 30% 35%, #eef1f6 0%, rgba(238,241,246,0) 100%)',
+          'radial-gradient(800px 600px at 75% 75%, #f0f3f8 0%, rgba(240,243,248,0) 100%)',
+          'linear-gradient(180deg, #dde3ed 0%, #e3e8f1 55%, #e6ebf3 100%)',
+        ].join(', '),
         paddingTop: 'env(safe-area-inset-top, 0px)',
         paddingBottom: 'env(safe-area-inset-bottom, 0px)',
       }}
     >
-      <div className="w-full max-w-md px-4 pt-10 pb-10">
+      {/* Miękkie białe fale z referencji — warstwa dekoracyjna */}
+      <svg
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full pointer-events-none"
+        viewBox="0 0 1731 908"
+        preserveAspectRatio="xMidYMid slice"
+      >
+        <defs>
+          <filter id="wave-blur" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="18" />
+          </filter>
+        </defs>
+        {/* duża jasna fala od lewego dołu */}
+        <path
+          d="M -100 908 L -100 620 Q 380 380 900 620 Q 1300 800 1830 700 L 1830 908 Z"
+          fill="#ffffff"
+          opacity="0.45"
+          filter="url(#wave-blur)"
+        />
+        {/* jaśniejszy pas / krzywa od prawego górnego rogu */}
+        <path
+          d="M 1831 -20 L 1380 -20 Q 1230 260 1520 520 Q 1720 690 1831 700 Z"
+          fill="#ffffff"
+          opacity="0.4"
+          filter="url(#wave-blur)"
+        />
+      </svg>
+
+      <div className="w-full max-w-[520px] px-4 pt-[38px] pb-10" style={{ transform: 'translateX(1px) scale(0.9)', transformOrigin: 'top center' }}>
 
         {/* Logo */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-2xl shadow-lg mb-4">
-            <Home className="w-8 h-8 text-white" />
+        <div className="text-center mb-[44px]">
+          <div
+            className="inline-flex items-center justify-center w-[80px] h-[80px] rounded-[24px] mb-4"
+            style={{
+              background: 'linear-gradient(135deg, #4f8ef7 0%, #5a7bff 55%, #7f9dfb 100%)',
+              boxShadow: '0 12px 28px rgba(80,120,245,0.35)',
+            }}
+          >
+            <Home className="w-10 h-10 text-white" strokeWidth={2.2} />
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">Dom Manager</h1>
-          <p className="text-gray-500 text-sm mt-1">Zarządzaj swoim domem w jednym miejscu</p>
+          <h1 className="mt-[14px] text-[28px] font-bold text-slate-900 leading-tight">Dom Manager</h1>
+          <p className="text-[18px] text-slate-600 mt-1.5">Zarządzaj swoim domem w jednym miejscu</p>
         </div>
 
         {isSupabaseConfigured ? (
-          <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+          <div className="bg-[#f1f3f8] rounded-[20px] overflow-hidden" style={{ boxShadow: '0 18px 45px rgba(30,41,80,0.10)' }}>
 
             {/* Tabs — ukryj przy reset */}
             {mode !== 'reset' && (
-              <div className="flex border-b border-gray-100">
+              <div className="flex bg-white border-b border-[#e4e8ef]">
                 {(['login', 'register'] as const).map((m) => (
                   <button
                     key={m}
                     onClick={() => switchMode(m)}
-                    className={`flex-1 py-4 text-sm font-semibold transition-colors ${
+                    className={`flex-1 h-[62px] flex items-center justify-center gap-2.5 text-[18px] font-semibold transition-colors relative ${
                       mode === m
-                        ? 'text-indigo-600 border-b-2 border-indigo-600 bg-indigo-50/50'
-                        : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+                        ? 'text-slate-900'
+                        : 'text-slate-500 hover:text-slate-700'
                     }`}
                   >
-                    {m === 'login' ? '🔑 Logowanie' : '✨ Rejestracja'}
+                    {m === 'login'
+                      ? <KeyRound className="w-[18px] h-[18px]" />
+                      : <Sparkles className="w-[18px] h-[18px]" />}
+                    {m === 'login' ? 'Logowanie' : 'Rejestracja'}
+                    {mode === m && (
+                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#5b9cf6]" />
+                    )}
                   </button>
                 ))}
               </div>
@@ -204,7 +251,7 @@ export default function AuthScreen({ onSuccess, onDemoMode }: Props) {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="px-8 pt-6 pb-0 space-y-3">
 
               {mode === 'register' && (
                 <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-4">
@@ -225,27 +272,29 @@ export default function AuthScreen({ onSuccess, onDemoMode }: Props) {
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-gray-600 mb-1.5">Adres e-mail</label>
+                <label className="block text-[13px] font-bold text-slate-900 mb-2">Adres e-mail</label>
                 <input
                   type="email"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   placeholder="twoj@email.pl"
                   autoComplete={mode === 'login' ? 'email' : 'new-email'}
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-transparent transition"
+                  aria-label="twoj@email.pl"
+                  className="w-full h-[50px] px-5 rounded-xl border border-[#d8dce6] bg-white text-[16px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#9db9f2] focus:border-transparent transition"
                 />
               </div>
 
               {mode !== 'reset' && (
                 <div>
-                  <label className="block text-xs font-semibold text-gray-600 mb-1.5">Hasło</label>
+                  <label className="block text-[13px] font-bold text-slate-900 mb-2">Hasło</label>
                   <input
                     type="password"
                     value={password}
                     onChange={e => setPassword(e.target.value)}
                     placeholder="Minimum 6 znaków"
                     autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-transparent transition"
+                    aria-label="Minimum 6 znaków"
+                    className="w-full h-[50px] px-5 rounded-xl border border-[#d8dce6] bg-white text-[16px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#9db9f2] focus:border-transparent transition"
                   />
                 </div>
               )}
@@ -266,11 +315,11 @@ export default function AuthScreen({ onSuccess, onDemoMode }: Props) {
 
               {/* Link "Nie pamiętasz hasła?" — tylko w trybie logowania */}
               {mode === 'login' && (
-                <div className="flex justify-end -mt-1">
+                <div className="flex justify-end">
                   <button
                     type="button"
                     onClick={() => switchMode('reset')}
-                    className="text-xs text-indigo-500 hover:text-indigo-700 font-medium hover:underline transition"
+                    className="text-[14px] text-[#2b70d1] font-medium hover:underline transition"
                   >
                     Nie pamiętasz hasła?
                   </button>
@@ -287,36 +336,45 @@ export default function AuthScreen({ onSuccess, onDemoMode }: Props) {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 bg-gradient-to-r from-indigo-500 to-violet-600 text-white rounded-xl font-semibold hover:from-indigo-600 hover:to-violet-700 transition disabled:opacity-60 disabled:cursor-not-allowed shadow-md"
+                className="w-full h-[54px] flex items-center justify-center gap-2.5 rounded-xl text-white text-[17px] font-bold transition disabled:opacity-60 disabled:cursor-not-allowed"
+                style={{
+                  background: 'linear-gradient(95deg, #2b63d0 0%, #3573e4 55%, #3d80ee 100%)',
+                  boxShadow: '0 4px 14px rgba(51,119,230,0.25)',
+                }}
               >
                 {loading ? (
                   <span className="flex items-center justify-center gap-2">
-                    <svg className="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24" fill="none">
+                    <svg className="animate-spin h-5 w-5 text-white" viewBox="0 0 24 24" fill="none">
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
                     </svg>
                     {mode === 'login' ? 'Logowanie...' : mode === 'register' ? 'Rejestracja...' : 'Wysyłanie...'}
                   </span>
                 ) : (
-                  mode === 'login' ? '🔑 Zaloguj się' : mode === 'register' ? '✨ Zarejestruj się' : '📧 Wyślij link resetujący'
+                  <span className="flex items-center justify-center gap-2.5">
+                    {mode === 'login' ? <KeyRound className="w-[18px] h-[18px]" strokeWidth={2.2} /> : null}
+                    {mode === 'login' ? 'Zaloguj się' : mode === 'register' ? 'Zarejestruj się' : 'Wyślij link resetujący'}
+                  </span>
                 )}
               </button>
             </form>
 
             {mode !== 'reset' && (
-              <div className="px-6 pb-6">
+              <div className="px-8 pb-7 pt-5">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="flex-1 h-px bg-gray-100" />
-                  <span className="text-xs text-gray-400 font-medium">lub</span>
-                  <div className="flex-1 h-px bg-gray-100" />
+                  <div className="flex-1 h-px bg-[#e4e8ef]" />
+                  <span className="text-[13px] text-slate-500 font-medium">lub</span>
+                  <div className="flex-1 h-px bg-[#e4e8ef]" />
                 </div>
                 <button
                   onClick={onDemoMode}
-                  className="w-full py-3 border border-gray-200 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50 transition flex items-center justify-center gap-2"
+                  style={{ boxShadow: '0 2px 10px rgba(30,41,80,0.08)' }}
+                  className="w-full h-[52px] rounded-xl border border-[#e1e6ee] bg-white text-[16px] font-semibold text-[#334155] hover:bg-slate-50 transition flex items-center justify-center gap-2.5"
                 >
-                  <span>💾</span> Wypróbuj bez konta (tryb demo)
+                  <CalendarDays className="w-[18px] h-[18px] text-slate-800" />
+                  Wypróbuj bez konta (tryb demo)
                 </button>
-                <p className="text-center text-xs text-gray-400 mt-2">Dane zapisywane lokalnie w przeglądarce</p>
+                <p className="text-center text-[13px] text-[#90a1b9] mt-3.5">Dane zapisywane lokalnie w przeglądarce</p>
               </div>
             )}
           </div>
