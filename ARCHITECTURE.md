@@ -110,11 +110,13 @@ Status: All milestones complete
 - Status: **działa end-to-end, zweryfikowane odbiorem na iPhonie (PWA z ekranu domowego, iOS)**; na przeglądarce desktop (Windows/WNS) również.
 - Następne (niezrobione): prawdziwe wyzwalacze — przypomnienia o zadaniach z `due_date` przez `pg_cron` + `pg_net` (ZROBIONE: digest poranny `daily-digest`, patrz ROADMAP); osobno: wyprowadzenie `service_role` z klienta (7 findings auditu).
 
-### 2026-02-01 Digest poranny o 8:00 (milestone — done, czeka na wdrożenie)
+### 2026-02-01 Digest poranny o 8:00 (milestone — done, WDROŻONE)
 - Cel: sekcja „Powiadomienia" w dashboardzie i push ranny pokazują TE SAME „najpilniejsze" pozycje.
 - `src/lib/digest.ts` — JEDNO ŹRÓDŁO REGUŁ pilności (przeterminowane/zbliżające zadania, wysoki priorytet, przeglądy i ubezpieczenia, wizyty weterynarza/szczepienia/odrobaczenie/kleszcze, urodziny, ujemny budżet); sortowane czerwone→żółte→niebieskie. Używany przez `Dashboard.tsx` (klient) i przez Edge Function `daily-digest` (serwer) — plik tylko-typy, bundle'owalny przez esbuild CLI (zweryfikowane: `esbuild --bundle` funkcji, 11,5 kB, 0 błędów).
 - `src/lib/rowMappers.ts` — mapery snake_case↔camelCase wyciągnięte z `useSupabaseData.ts` (bez Reacta), współdzielone z funkcją Deno.
 - `supabase/functions/daily-digest/index.ts` — nowa Edge Function: dla każdego usera z `push_subscriptions` liczy digest i wysyła JEDEN push „Dobre rano ☀️" (top 3 + „(+N więcej)"), idempotentna przez `daily_digest_sent`, log do `push_send_log`, sprzątanie 404/410. Auth: tylko `Bearer <service_role_key>` (Vault).
 - `supabase/migrations/20260201000000_daily_digest.sql` — rozszerzenia `pg_cron` + `pg_net`, tabela `daily_digest_sent` (PK user_id, RLS select own) i 3 harmonogramy: `0 6 * 6-10 *` (CEST) + `0 7 * 1-5 *` + `0 7 * 11-12 *` (CET) = 8:00 Europe/Warsaw przez cały rok (gratulacje: zakresy bez zawijania przez granicę roku).
-- Wdrożenie (jednorazowe, po stronie użytkownika): `supabase db push --remote --yes`, `select vault.create_secret('<SERVICE_ROLE_KEY>', 'service_role_key')`, `supabase functions deploy daily-digest`.
+- Wdrożenie (2026-02-01, wykonane przeze mnie): `db push --remote --yes` (3 joby cron widoczne w `cron.job`), klucz service_role w Vault (`service_role_key`), `functions deploy daily-digest`.
+- Pułapka wdrożeniowa: porównanie `Authorization` ze zmienną env `SUPABASE_SERVICE_ROLE_KEY` zwróciło 401 mimo poprawnego klucza — funkcja nie zależy już od tej zmiennej: klient tworzony jest z tokena wywołującego (service_role omija RLS, jedno zapytanie = autoryzacja + klient roboczy). Druga pułapka: bundler na serwerze nie resolve `../types` przy zwykłym imporcie interfejsów — w `rowMappers.ts` obowiązuje `import type`.
+- Weryfikacja end-to-end (2026-02-01): wywołanie z kluczem → `{"ok":true,"delivered":1,...}` (realny push odbierany), ponowne wywołanie → `pending:0` (idempotencja), błędny token → 401.
 - Weryfikacja lokalna: `tsc --noEmit` OK, `npm run build` OK (4,23 s), esbuild bundle funkcji OK, audit-supabase bez CRITICAL.
