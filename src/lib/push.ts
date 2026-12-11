@@ -97,9 +97,9 @@ export async function unsubscribeFromPush(userId: string): Promise<boolean> {
 }
 
 /** Wysyła powiadomienie testowe do wszystkich subskrypcji zalogowanego użytkownika (przez Edge Function send-push). */
-export async function sendTestPush(): Promise<{ ok: boolean; sent?: number; error?: string }> {
+export async function sendTestPush(body = 'Test powiadomienia — działa!'): Promise<{ ok: boolean; sent?: number; error?: string }> {
   const { data, error } = await supabase.functions.invoke('send-push', {
-    body: { title: 'Dom Manager', body: 'Test powiadomienia — działa!', url: '/' },
+    body: { title: 'Dom Manager', body, url: '/' },
   });
   if (error) return { ok: false, error: error.message };
   return { ok: true, sent: (data as { sent?: number })?.sent ?? 0 };

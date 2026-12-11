@@ -48,6 +48,7 @@ export default function NotificationsBell() {
         if (res.ok) {
           setStatus('subscribed');
           setMessage('Zgoda zapisana — możesz teraz dostawać powiadomienia.');
+          void sendTestPush('To działa — Dom Manager może wysyłać Ci powiadomienia.');
         } else if (res.reason === 'denied') {
           setStatus('denied');
           setMessage('Przeglądarka zablokowała powiadomienia — odblokuj je w ustawieniach witryny.');
@@ -100,7 +101,7 @@ export default function NotificationsBell() {
           onClick={() => void handleTest()}
           disabled={busy}
           title="Wyślij powiadomienie testowe"
-          className="px-2.5 py-1.5 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 rounded-lg text-xs font-semibold transition hidden sm:inline"
+          className="px-2.5 py-1.5 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 rounded-lg text-xs font-semibold transition"
         >
           Test
         </button>
