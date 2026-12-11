@@ -220,7 +220,7 @@ export default function AuthScreen({ onSuccess, onDemoMode }: Props) {
                   <button
                     key={m}
                     onClick={() => switchMode(m)}
-                    className={`flex-1 h-[62px] flex items-center justify-center gap-2.5 text-[18px] font-semibold transition-colors relative ${
+                    className={`flex-1 h-[62px] flex items-center justify-center gap-2.5 text-[15px] font-semibold transition-colors relative ${
                       mode === m
                         ? 'text-slate-900'
                         : 'text-slate-500 hover:text-slate-700'
