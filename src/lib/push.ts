@@ -14,6 +14,24 @@ export function pushSupported(): boolean {
   );
 }
 
+function arrayBufferToBase64url(buf: ArrayBuffer): string {
+  return btoa(String.fromCharCode(...new Uint8Array(buf)))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+}
+
+/** Czy subskrypcja została utworzona z bieżącym kluczem VAPID (po rotacji klucza stary sub skucia). */
+function subscriptionMatchesVapidKey(sub: PushSubscription, vapidPublicKey: string): boolean {
+  try {
+    const current = sub.options.applicationServerKey;
+    if (!current) return false;
+    return arrayBufferToBase64url(current as ArrayBuffer) === vapidPublicKey;
+  } catch {
+    return false;
+  }
+}
+
 function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -54,6 +72,11 @@ export async function subscribeToPush(userId: string): Promise<{ ok: boolean; re
     const reg = await getRegistration();
     if (!reg) return { ok: false, reason: 'unsupported' };
     let sub = await reg.pushManager.getSubscription();
+    if (sub && !subscriptionMatchesVapidKey(sub, VAPID_PUBLIC_KEY)) {
+      // Klucz VAPID się zmienił — stary subskrypcja jest bezużyteczna, przełącz na nową.
+      await sub.unsubscribe();
+      sub = null;
+    }
     if (!sub) {
       sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,
