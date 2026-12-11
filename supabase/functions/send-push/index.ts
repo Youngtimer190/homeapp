@@ -37,7 +37,8 @@ Deno.serve(async (req) => {
     const { title, body, url } = await req.json();
 
     webpush.setVapidDetails(
-      Deno.env.get("VAPID_SUBJECT") ?? "mailto:admin@dom-manager.local",
+      // UWAGA: Apple odrzuca subject z domeny nierealną (np. .local) — 403 BadJwtToken.
+      Deno.env.get("VAPID_SUBJECT") ?? "https://homeapp-two.vercel.app",
       Deno.env.get("VAPID_PUBLIC_KEY")!,
       Deno.env.get("VAPID_PRIVATE_KEY")!,
     );
