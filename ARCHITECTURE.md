@@ -84,6 +84,11 @@ Auth events (sign-in/sign-out/recovery) flow back through `AuthContext` → `App
 ## ROADMAP & PROGRESS
 Status: All milestones complete
 
+### 2026-12-11 Web Push (milestone — done)
+- Subskrypcje urządzeń (`push_subscriptions` + RLS), service worker, dzwonek w nagłówku, Edge Function `send-push`, dziennik `push_send_log`, rotacja kluczy po stronie klienta.
+- Wdrożone na produkcji (migracje `db push --remote --yes`, sekrety VAPID, deploy funkcji); odbiór powiadomienia potwierdzony na iPhonie i na desktopie.
+- Szukaj szczegółów i pułapek w sekcji „Web Push (dodatek 2026-01-01)" poniżej.
+
 ### 2026 Supabase CLI setup (milestone)
 - Cel: zmiany schematu robi agent przez CLI, nie przez dashboard.
 - Zrobione: `supabase/` + `config.jsonc` (project_id setdkaqucmttyqgagykv), link do projektu homeapp, baseline `supabase/migrations/00000000000000_baseline_remote_schema.sql` (9 tabel, 49 polityk RLS, 4 funkcje; wygenerowany z produkcji przez `db query --remote`), repair oznaczony jako applied na produkcji, `supabase gen types typescript --linked` -> `supabase/schema.types.ts` (558 linii), skrypt `npm run db:types`.
@@ -95,5 +100,12 @@ Status: All milestones complete
 - `public/sw.js` — service worker: zdarzenie `push` pokazuje powiadomienie, `notificationclick` fokusuje/otwiera aplikację.
 - `src/lib/push.ts` — rejestracja SW, `subscribeToPush`/`unsubscribeFromPush`/`sendTestPush`, klucz VAPID z `VITE_VAPID_PUBLIC_KEY`.
 - `src/components/NotificationsBell.tsx` — dzwonek w nagłówku (włącz/wyłącz + przycisk "Test"), montowany w `App.tsx` tylko w trybie Supabase.
-- `supabase/functions/send-push/index.ts` — Edge Function (Deno, `npm:web-push@3`): wysyła do wszystkich subskrypcji zalogowanego użytkownika, usuwa wygasłe (404/410). Wdrożenie: `supabase functions deploy send-push`; sekrety `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, opcjonalnie `VAPID_SUBJECT`. Klucz prywatny NIGDY w kodzie klienta.
-- Ryzyko: doręczenie na iOS/PWA to best-effort; wyzwalacze cykliczne (np. przypomnienia o zadaniach przez pg_cron) nie są zaimplementowane — funkcja `send-push` wywoływana jest ręcznie/testowo.
+- `supabase/functions/send-push/index.ts` — Edge Function (Deno, `npm:web-push@3`): wysyła do wszystkich subskrypcji zalogowanego użytkownika, usuwa wygasłe (404/410), zapisuje każdą próbę do `push_send_log` (diagnostyka iOS bez logów urządzenia). Wdrożenie: `supabase functions deploy send-push`; sekrety `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`. Klucz prywatny NIGDY w kodzie klienta.
+- `supabase/migrations/20260101010000_push_send_log.sql` — tabela `push_send_log` (user_id, endpoint, result, error): dziennik prób wysyłki; select tylko dla właściciela, wiersze pisze Edge Function.
+- **Pułapki wyłapane w trakcie wdrożenia (potwierdzone testami, 2026-12-11):**
+  - CORS: odpowiedź OPTIONS musi zawierać `apikey` (i `x-supabase-api-version`) w `Access-Control-Allow-Headers` — `supabase.functions.invoke` wysyła oba; bez tego przeglądarka blokuje każde wywołanie w preflighthu i funkcja nigdy nie startuje (pusty log, cichy błąd).
+  - Subject VAPID: Apple odrzuca `403 BadJwtToken` gdy subject wskazuje na nierealną domenę (`mailto:...@localhost`, `.local`) — Google/WNS tego nie łapią, więc problem widać tylko na iOS/macOS. Stąd `VAPID_SUBJECT=https://homeapp-two.vercel.app` (issue web-push-libs/web-push#947).
+  - Rotacja kluczy VAPID: po zmianie pary stare subskrypcje podpisują się starym kluczem i nigdy nie dostarczają. `subscribeToPush` porównuje `sub.options.applicationServerKey` z bieżącym kluczem publicznym i przy rozbieżności robi unsubscribe + ponowną subskrypcję; stare wiersze z bazy są kasowane ręcznie (`push_send_log` pokazuje 403 na starych endpointach).
+  - `supabase.auth.getUser()` w funkcji odrzuca token service_role (401) — testowanie z CLI wymaga tokena użytkownika; do weryfikacji łańcucha służy lokalna wysyłka `web-push` w `.pi/tmp/wpush` na realnej subskrypcji z bazy.
+- Status: **działa end-to-end, zweryfikowane odbiorem na iPhonie (PWA z ekranu domowego, iOS)**; na przeglądarce desktop (Windows/WNS) również.
+- Następne (niezrobione): prawdziwe wyzwalacze — przypomnienia o zadaniach z `due_date` przez `pg_cron` + `pg_net` albo `EdgeRuntime.waitUntil`; osobno: wyprowadzenie `service_role` z klienta (7 findings auditu).
