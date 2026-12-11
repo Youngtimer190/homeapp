@@ -10,7 +10,7 @@ import {
   type PushStatus,
 } from '../lib/push';
 
-/** Dzwonek w nagłówku: włącz/wyłącz powiadomienia push + wyślij test. Renderowany tylko w trybie Supabase. */
+/** Dzwonek w nagłówku: włącz/wyłącz powiadomienia push. Renderowany tylko w trybie Supabase. */
 export default function NotificationsBell() {
   const { user } = useAuth();
   const [status, setStatus] = useState<PushStatus>('unsupported');
@@ -62,21 +62,6 @@ export default function NotificationsBell() {
     }
   };
 
-  const handleTest = async () => {
-    setBusy(true);
-    setMessage(null);
-    try {
-      const res = await sendTestPush();
-      if (res.ok) {
-        setMessage(res.sent === 1 ? 'Wysłano 1 powiadomienie testowe.' : `Wysłano powiadomienia do ${res.sent} urządzeń.`);
-      } else {
-        setMessage(`Błąd wysyłania: ${res.error ?? 'nieznany'}`);
-      }
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const active = status === 'subscribed';
   const denied = status === 'denied';
 
@@ -96,16 +81,6 @@ export default function NotificationsBell() {
       >
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : active ? <Bell className="w-4 h-4" /> : <BellOff className="w-4 h-4" />}
       </button>
-      {active && (
-        <button
-          onClick={() => void handleTest()}
-          disabled={busy}
-          title="Wyślij powiadomienie testowe"
-          className="px-2.5 py-1.5 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 rounded-lg text-xs font-semibold transition"
-        >
-          Test
-        </button>
-      )}
       {message && (
         <span className="text-xs text-gray-500 hidden md:inline max-w-[180px] truncate" role="status">
           {message}

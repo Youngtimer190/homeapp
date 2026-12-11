@@ -1,4 +1,5 @@
 import { Transaction, Task, Meal, MealBaseItem, Vehicle, Pet, Member, Section, ShoppingList, ShoppingItem } from '../types';
+import { buildDigestAlerts } from '../lib/digest';
 
 interface Props {
   transactions: Transaction[];
@@ -55,8 +56,6 @@ export default function Dashboard({ transactions, tasks, meals, mealBase, vehicl
   })();
   const todayDoneTasks = todayTasks.filter(t => t.status === 'done');
 
-  const highPriorityTasks = tasks.filter(t => t.priority === 'high' && t.status !== 'done');
-
   const daysUntil = (d: string) => {
     if (!d) return null;
     return Math.ceil((new Date(d).getTime() - Date.now()) / 86400000);
@@ -84,70 +83,8 @@ export default function Dashboard({ transactions, tasks, meals, mealBase, vehicl
     .filter(p => !p.noNextVisit && p.nextVisit)
     .sort((a, b) => new Date(a.nextVisit).getTime() - new Date(b.nextVisit).getTime())[0];
 
-  const upcomingBirthday = members
-    .filter(m => m.birthday)
-    .map(m => {
-      const bd = new Date(m.birthday);
-      const next = new Date(new Date().getFullYear(), bd.getMonth(), bd.getDate());
-      if (next < new Date()) next.setFullYear(new Date().getFullYear() + 1);
-      return { ...m, days: Math.ceil((next.getTime() - Date.now()) / 86400000) };
-    })
-    .sort((a, b) => a.days - b.days)[0];
-
-  const alerts: { type: 'error' | 'warning' | 'info'; message: string; section: Section }[] = [];
-
-  if (balance < 0) alerts.push({ type: 'error', message: `Budżet ujemny: ${fmt(balance)}`, section: 'budget' });
-  if (highPriorityTasks.length > 0) alerts.push({ type: 'warning', message: `${highPriorityTasks.length} pilnych zadań do wykonania`, section: 'tasks' });
-
-  // Tasks overdue and due within 7 days
-  const overdueTasks = tasks.filter(task => {
-    if (task.status === 'done') return false;
-    const days = daysUntil(task.dueDate);
-    return days !== null && days < 0;
-  });
-  const nearDeadlineTasks = tasks.filter(task => {
-    if (task.status === 'done') return false;
-    const days = daysUntil(task.dueDate);
-    return days !== null && days >= 0 && days <= 7;
-  });
-  if (overdueTasks.length > 0) {
-    alerts.push({
-      type: 'error',
-      message: `${overdueTasks.length} przeterminowanych zadań do wykonania`,
-      section: 'tasks'
-    });
-  }
-  if (nearDeadlineTasks.length > 0) {
-    alerts.push({
-      type: 'warning',
-      message: `${nearDeadlineTasks.length} zadań z terminem w ciągu 7 dni`,
-      section: 'tasks'
-    });
-  }
-
-  vehicles.forEach(v => {
-    const d = v.unlimitedInspection ? null : daysUntil(v.nextService);
-    if (d !== null && d <= 14) alerts.push({ type: d < 0 ? 'error' : 'warning', message: `Badanie techniczne ${v.brand} ${v.model}: ${d < 0 ? 'przekroczony!' : `za ${d} dni`}`, section: 'vehicles' });
-    const di = daysUntil(v.insurance);
-    if (di !== null && di <= 14) alerts.push({ type: di < 0 ? 'error' : 'warning', message: `Ubezpieczenie ${v.brand} ${v.model}: ${di < 0 ? 'wygasło!' : `wygasa za ${di} dni`}`, section: 'vehicles' });
-  });
-
-  pets.forEach(p => {
-    if (!p.noNextVisit) {
-      const d = daysUntil(p.nextVisit);
-      if (d !== null && d <= 14) alerts.push({ type: d < 0 ? 'error' : 'warning', message: `Wizyta weterynarz ${p.name}: ${d < 0 ? 'przekroczona!' : `za ${d} dni`}`, section: 'pets' });
-    }
-    const dv = daysUntil(p.vaccinationsDate);
-    if (dv !== null && dv <= 30) alerts.push({ type: dv < 0 ? 'error' : 'warning', message: `💉 Szczepienia ${p.name}: ${dv < 0 ? 'nieaktualne!' : `za ${dv} dni`}`, section: 'pets' });
-    const dd = daysUntil(p.dewormingDate);
-    if (dd !== null && dd <= 14) alerts.push({ type: dd < 0 ? 'error' : 'warning', message: `🪱 Odrobaczenie ${p.name}: ${dd < 0 ? 'nieaktualne!' : `za ${dd} dni`}`, section: 'pets' });
-    const dt = daysUntil(p.tickProtectionDate);
-    if (dt !== null && dt <= 14) alerts.push({ type: dt < 0 ? 'error' : 'warning', message: `🕷️ Ochrona kleszcze ${p.name}: ${dt < 0 ? 'nieaktualna!' : `za ${dt} dni`}`, section: 'pets' });
-  });
-
-  if (upcomingBirthday && upcomingBirthday.days <= 14) {
-    alerts.push({ type: 'info', message: `🎂 Urodziny ${upcomingBirthday.name} za ${upcomingBirthday.days === 0 ? 'DZIŚ!' : `${upcomingBirthday.days} dni`}`, section: 'members' });
-  }
+  // Sekcja „Powiadomienia": te same reguły co push o 8:00 (src/lib/digest.ts).
+  const alerts = buildDigestAlerts({ transactions, tasks, vehicles, pets, members });
 
   const alertStyle = { error: 'bg-red-50 border-red-200 text-red-800', warning: 'bg-amber-50 border-amber-200 text-amber-800', info: 'bg-blue-50 border-blue-200 text-blue-800' };
   const alertIcon = { error: '🚨', warning: '⚠️', info: 'ℹ️' };

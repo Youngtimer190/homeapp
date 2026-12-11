@@ -99,7 +99,7 @@ Status: All milestones complete
 - `supabase/migrations/20260101000000_push_subscriptions.sql` — tabela `push_subscriptions` (user_id, endpoint unique, p256dh, auth) + RLS "własne wiersze" na select/insert/update/delete.
 - `public/sw.js` — service worker: zdarzenie `push` pokazuje powiadomienie, `notificationclick` fokusuje/otwiera aplikację.
 - `src/lib/push.ts` — rejestracja SW, `subscribeToPush`/`unsubscribeFromPush`/`sendTestPush`, klucz VAPID z `VITE_VAPID_PUBLIC_KEY`.
-- `src/components/NotificationsBell.tsx` — dzwonek w nagłówku (włącz/wyłącz + przycisk "Test"), montowany w `App.tsx` tylko w trybie Supabase.
+- `src/components/NotificationsBell.tsx` — dzwonek w nagłówku (włącz/wyłącz), montowany w `App.tsx` tylko w trybie Supabase. Po potwierdzeniu dostarczenia przycisk „Test" został usunięty (2026-02-01); automatyczny push powitalny po włączeniu zostaje.
 - `supabase/functions/send-push/index.ts` — Edge Function (Deno, `npm:web-push@3`): wysyła do wszystkich subskrypcji zalogowanego użytkownika, usuwa wygasłe (404/410), zapisuje każdą próbę do `push_send_log` (diagnostyka iOS bez logów urządzenia). Wdrożenie: `supabase functions deploy send-push`; sekrety `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`. Klucz prywatny NIGDY w kodzie klienta.
 - `supabase/migrations/20260101010000_push_send_log.sql` — tabela `push_send_log` (user_id, endpoint, result, error): dziennik prób wysyłki; select tylko dla właściciela, wiersze pisze Edge Function.
 - **Pułapki wyłapane w trakcie wdrożenia (potwierdzone testami, 2026-12-11):**
@@ -108,4 +108,13 @@ Status: All milestones complete
   - Rotacja kluczy VAPID: po zmianie pary stare subskrypcje podpisują się starym kluczem i nigdy nie dostarczają. `subscribeToPush` porównuje `sub.options.applicationServerKey` z bieżącym kluczem publicznym i przy rozbieżności robi unsubscribe + ponowną subskrypcję; stare wiersze z bazy są kasowane ręcznie (`push_send_log` pokazuje 403 na starych endpointach).
   - `supabase.auth.getUser()` w funkcji odrzuca token service_role (401) — testowanie z CLI wymaga tokena użytkownika; do weryfikacji łańcucha służy lokalna wysyłka `web-push` w `.pi/tmp/wpush` na realnej subskrypcji z bazy.
 - Status: **działa end-to-end, zweryfikowane odbiorem na iPhonie (PWA z ekranu domowego, iOS)**; na przeglądarce desktop (Windows/WNS) również.
-- Następne (niezrobione): prawdziwe wyzwalacze — przypomnienia o zadaniach z `due_date` przez `pg_cron` + `pg_net` albo `EdgeRuntime.waitUntil`; osobno: wyprowadzenie `service_role` z klienta (7 findings auditu).
+- Następne (niezrobione): prawdziwe wyzwalacze — przypomnienia o zadaniach z `due_date` przez `pg_cron` + `pg_net` (ZROBIONE: digest poranny `daily-digest`, patrz ROADMAP); osobno: wyprowadzenie `service_role` z klienta (7 findings auditu).
+
+### 2026-02-01 Digest poranny o 8:00 (milestone — done, czeka na wdrożenie)
+- Cel: sekcja „Powiadomienia" w dashboardzie i push ranny pokazują TE SAME „najpilniejsze" pozycje.
+- `src/lib/digest.ts` — JEDNO ŹRÓDŁO REGUŁ pilności (przeterminowane/zbliżające zadania, wysoki priorytet, przeglądy i ubezpieczenia, wizyty weterynarza/szczepienia/odrobaczenie/kleszcze, urodziny, ujemny budżet); sortowane czerwone→żółte→niebieskie. Używany przez `Dashboard.tsx` (klient) i przez Edge Function `daily-digest` (serwer) — plik tylko-typy, bundle'owalny przez esbuild CLI (zweryfikowane: `esbuild --bundle` funkcji, 11,5 kB, 0 błędów).
+- `src/lib/rowMappers.ts` — mapery snake_case↔camelCase wyciągnięte z `useSupabaseData.ts` (bez Reacta), współdzielone z funkcją Deno.
+- `supabase/functions/daily-digest/index.ts` — nowa Edge Function: dla każdego usera z `push_subscriptions` liczy digest i wysyła JEDEN push „Dobre rano ☀️" (top 3 + „(+N więcej)"), idempotentna przez `daily_digest_sent`, log do `push_send_log`, sprzątanie 404/410. Auth: tylko `Bearer <service_role_key>` (Vault).
+- `supabase/migrations/20260201000000_daily_digest.sql` — rozszerzenia `pg_cron` + `pg_net`, tabela `daily_digest_sent` (PK user_id, RLS select own) i 3 harmonogramy: `0 6 * 6-10 *` (CEST) + `0 7 * 1-5 *` + `0 7 * 11-12 *` (CET) = 8:00 Europe/Warsaw przez cały rok (gratulacje: zakresy bez zawijania przez granicę roku).
+- Wdrożenie (jednorazowe, po stronie użytkownika): `supabase db push --remote --yes`, `select vault.create_secret('<SERVICE_ROLE_KEY>', 'service_role_key')`, `supabase functions deploy daily-digest`.
+- Weryfikacja lokalna: `tsc --noEmit` OK, `npm run build` OK (4,23 s), esbuild bundle funkcji OK, audit-supabase bez CRITICAL.
