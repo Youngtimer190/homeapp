@@ -20,6 +20,12 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_ANON_KEY")!,
       { global: { headers: { Authorization: authHeader } } },
     );
+    const admin = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      { auth: { persistSession: false } },
+    );
+
     const {
       data: { user },
       error: authError,
@@ -51,6 +57,18 @@ Deno.serve(async (req) => {
     });
 
     let sent = 0;
+    const logAttempt = (endpoint: string, result: string, error?: string) => {
+      admin
+        .from("push_send_log")
+        .insert({ user_id: user.id, endpoint, result, error: error ?? null })
+        .then(({ error: logErr }) => {
+          if (logErr) console.error("push_send_log insert failed:", logErr);
+        });
+    };
+
+    if (!subs || subs.length === 0) {
+      logAttempt("-", "no_subscriptions");
+    }
     for (const sub of subs ?? []) {
       try {
         await webpush.sendNotification(
@@ -58,8 +76,10 @@ Deno.serve(async (req) => {
           payload,
         );
         sent++;
+        logAttempt(sub.endpoint, "sent");
       } catch (err) {
         const status = (err as { statusCode?: number }).statusCode;
+        logAttempt(sub.endpoint, "error", `${status ?? "?"}: ${String(err).slice(0, 200)}`);
         if (status === 404 || status === 410) {
           // Subskrypcja wygasła albo anulowana — sprzątamy wiersz.
           await supabase.from("push_subscriptions").delete().eq("id", sub.id);
