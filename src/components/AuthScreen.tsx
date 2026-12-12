@@ -196,13 +196,17 @@ export default function AuthScreen({ onSuccess, onDemoMode }: Props) {
 
         {isSupabaseConfigured ? (
           <div
-            className="bg-white/60 backdrop-blur-2xl border border-white/60 rounded-[20px] overflow-hidden"
-            style={{ boxShadow: '0 18px 45px rgba(30,41,80,0.10)' }}
+            className="relative bg-white/15 backdrop-blur-2xl border border-white/60 rounded-[24px] overflow-hidden"
+            style={{
+              backgroundImage: 'linear-gradient(135deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.06) 40%, rgba(255,255,255,0) 60%)',
+              boxShadow:
+                '0 24px 60px rgba(30,41,80,0.12), inset 0 1.5px 0 rgba(255,255,255,0.7), inset 0 -1px 0 rgba(255,255,255,0.3)',
+            }}
           >
 
             {/* Tabs — szklane segmenty; ukryj przy reset */}
             {mode !== 'reset' && (
-              <div className="flex gap-2 mx-5 mt-5 mb-3 rounded-full p-1.5 bg-white/20 backdrop-blur-md border border-white/45" style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 2px rgba(15,23,42,0.06)' }}>
+              <div className="flex gap-2 mx-5 mt-5 mb-0 rounded-full p-1.5 bg-white/20 backdrop-blur-md border border-white/45" style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 2px rgba(15,23,42,0.06)' }}>
                 {(['login', 'register'] as const).map((m) => (
                   <button
                     key={m}
@@ -240,11 +244,11 @@ export default function AuthScreen({ onSuccess, onDemoMode }: Props) {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="px-8 pt-6 pb-0 space-y-3">
+            <form onSubmit={handleSubmit} className={`px-8 pt-4 ${mode === 'reset' ? 'pb-8' : 'pb-0'} space-y-3`}>
 
               {mode === 'register' && (
-                <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-4">
-                  <p className="text-xs font-bold text-indigo-700 mb-1">🏠 Nowe konto = nowa rodzina</p>
+                <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-4 text-center">
+                  <p className="text-sm font-bold text-indigo-700 mb-1 text-center">🏠 Nowe konto = nowa rodzina</p>
                   <p className="text-xs text-indigo-600">
                     Każde konto otrzymuje prywatną przestrzeń dla rodziny z synchronizacją między urządzeniami.
                   </p>
@@ -252,8 +256,8 @@ export default function AuthScreen({ onSuccess, onDemoMode }: Props) {
               )}
 
               {mode === 'reset' && (
-                <div className="bg-blue-50 border border-blue-100 rounded-xl p-4">
-                  <p className="text-xs font-bold text-blue-700 mb-1">📧 Jak to działa?</p>
+                <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 text-center">
+                  <p className="text-sm font-bold text-blue-700 mb-1 text-center">📧 Jak to działa?</p>
                   <p className="text-xs text-blue-600">
                     Podaj swój adres e-mail, a wyślemy Ci link do ustawienia nowego hasła.
                   </p>
