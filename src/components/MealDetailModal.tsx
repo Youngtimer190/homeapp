@@ -1,3 +1,4 @@
+import { Calendar, FileText, Pencil, ShoppingBasket, Trash2 } from 'lucide-react';
 import Modal from './Modal';
 
 interface MealDetailModalProps {
@@ -17,11 +18,16 @@ interface MealDetailModalProps {
 
 // rozbij przecinkowy / średnikowy / wieloliniowy tekst na listę punktów
 // przecinek przed cyfrą nie rozdziela (polskie liczby dziesiętne: "2,5 łyżki")
-function splitIngredients(text: string): string[] {
+function splitIngredients(text: string): { text: string; bullet: boolean }[] {
   return text
     .split(/[\n;]+|,(?!\d)/)
     .map(part => part.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .map(part => {
+      // linia zaczynająca się od "-" dostaje kropkę wypunktowaną; pozostałe są bez punktorów
+      const bullet = part.startsWith('-');
+      return { text: bullet ? part.slice(1).trim() : part, bullet };
+    });
 }
 
 export default function MealDetailModal({
@@ -54,7 +60,7 @@ export default function MealDetailModal({
             )}
             {dateLabel && (
               <span className="text-xs text-gray-500 bg-gray-50 px-2.5 py-1 rounded-full">
-                📅 {dateLabel}
+                <Calendar className="w-3 h-3 inline -mt-0.5" /> {dateLabel}
               </span>
             )}
           </div>
@@ -63,14 +69,18 @@ export default function MealDetailModal({
         {/* Składniki — pełna lista, bez obcinania */}
         <section className="rounded-2xl border border-gray-100 bg-gray-50/60 p-4">
           <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">
-            🧺 Składniki
+            <ShoppingBasket className="w-3.5 h-3.5 inline -mt-0.5 mr-1" /> Składniki
           </h4>
           {ingredientList.length > 0 ? (
             <ul className="space-y-1.5">
               {ingredientList.map((ingredient, i) => (
                 <li key={i} className="flex gap-2 text-sm text-gray-800 leading-relaxed">
-                  <span className="text-orange-400 flex-shrink-0">•</span>
-                  <span className="break-words">{ingredient}</span>
+                  {ingredient.bullet ? (
+                    <span className="text-orange-400 flex-shrink-0">•</span>
+                  ) : (
+                    <span className="w-2 flex-shrink-0" />
+                  )}
+                  <span className="break-words">{ingredient.text}</span>
                 </li>
               ))}
             </ul>
@@ -82,7 +92,7 @@ export default function MealDetailModal({
         {/* Notatka / przepis — pełny tekst */}
         <section className="rounded-2xl border border-gray-100 bg-gray-50/60 p-4">
           <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">
-            📝 Notatka / przepis
+            <FileText className="w-3.5 h-3.5 inline -mt-0.5 mr-1" /> Notatka / przepis
           </h4>
           {hasNotes ? (
             <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap break-words">
@@ -127,7 +137,7 @@ export default function MealDetailModal({
               onClick={onEdit}
               className="flex-1 min-w-[110px] bg-gray-100 hover:bg-gray-200 text-gray-700 py-2.5 rounded-xl text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-2"
             >
-              ✏️ Edytuj
+              <Pencil className="w-3.5 h-3.5 inline -mt-0.5" /> Edytuj
             </button>
           )}
 
@@ -137,7 +147,7 @@ export default function MealDetailModal({
               onClick={onDelete}
               className="flex-1 min-w-[110px] bg-red-50 hover:bg-red-100 text-red-600 py-2.5 rounded-xl text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-2"
             >
-              🗑 Usuń
+              <Trash2 className="w-3.5 h-3.5 inline -mt-0.5" /> Usuń
             </button>
           )}
         </div>

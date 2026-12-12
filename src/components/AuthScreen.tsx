@@ -78,7 +78,7 @@ export default function AuthScreen({ onSuccess, onDemoMode }: Props) {
   if (needsConfirmation) {
     return (
       <div
-        className="min-h-dvh bg-gradient-to-br from-indigo-50 via-white to-violet-50 flex items-center justify-center p-4"
+        className="min-h-dvh bg-white flex items-center justify-center p-4"
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
         <div className="w-full max-w-md text-center">
@@ -116,7 +116,7 @@ export default function AuthScreen({ onSuccess, onDemoMode }: Props) {
   if (resetSent) {
     return (
       <div
-        className="min-h-dvh bg-gradient-to-br from-indigo-50 via-white to-violet-50 flex items-center justify-center p-4"
+        className="min-h-dvh bg-white flex items-center justify-center p-4"
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
         <div className="w-full max-w-md text-center">
@@ -154,28 +154,48 @@ export default function AuthScreen({ onSuccess, onDemoMode }: Props) {
     <div
       className="min-h-dvh flex flex-col items-center relative"
       style={{
-        background: 'linear-gradient(165deg, #cfd7e5 0%, #d7dde9 35%, #dee4ee 70%, #e3e8f0 100%)',
+        background: '#ffffff',
         paddingTop: 'env(safe-area-inset-top, 0px)',
         paddingBottom: 'env(safe-area-inset-bottom, 0px)',
       }}
     >
-      {/* Duże białe łuki z referencji design/authscreen.png — półprzezroczyste koła, miękka krawędź */}
-      <svg
-        aria-hidden="true"
-        className="absolute inset-0 w-full h-full pointer-events-none"
-        viewBox="0 0 1731 908"
-        preserveAspectRatio="xMidYMid slice"
-      >
-        <defs>
-          <filter id="soft-edge" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="14" />
-          </filter>
-        </defs>
-        {/* łuk górny — wielkie koło nad ekranem, rozjaśnia lewą górę i środek */}
-        <circle cx="349" cy="-350" r="1134" fill="#ffffff" opacity="0.42" filter="url(#soft-edge)" />
-        {/* łuk dolny — koło pod lewym dołem, jasny łuk przez dół ekranu */}
-        <circle cx="580" cy="1302" r="784" fill="#ffffff" opacity="0.5" filter="url(#soft-edge)" />
-      </svg>
+      {/* Duże białe łuki — usunięte, tło jest białe */}
+
+      {/* Premium glass-morph — miękkie, rozmyte świetlne obłoki w palecie niebiesko-fioletowej */}
+      <div aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div
+          className="absolute rounded-full"
+          style={{
+            width: 420, height: 420, top: -140, left: -120,
+            background: 'radial-gradient(circle at 35% 35%, rgba(147,197,253,0.45) 0%, rgba(147,197,253,0.18) 45%, rgba(147,197,253,0) 70%)',
+            filter: 'blur(60px)',
+          }}
+        />
+        <div
+          className="absolute rounded-full"
+          style={{
+            width: 380, height: 380, top: 220, right: -140,
+            background: 'radial-gradient(circle at 60% 40%, rgba(196,181,253,0.38) 0%, rgba(196,181,253,0.15) 45%, rgba(196,181,253,0) 70%)',
+            filter: 'blur(70px)',
+          }}
+        />
+        <div
+          className="absolute rounded-full"
+          style={{
+            width: 340, height: 340, bottom: -110, left: '15%',
+            background: 'radial-gradient(circle at 50% 50%, rgba(125,211,252,0.35) 0%, rgba(125,211,252,0.12) 50%, rgba(125,211,252,0) 72%)',
+            filter: 'blur(80px)',
+          }}
+        />
+        {/* subtelna siatka szklana — bardzo delikatne pionowe pasy światła */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(105deg, rgba(255,255,255,0) 30%, rgba(255,255,255,0.35) 45%, rgba(255,255,255,0) 60%), radial-gradient(120% 90% at 50% 0%, rgba(219,234,254,0.25) 0%, rgba(219,234,254,0) 55%)',
+          }}
+        />
+      </div>
 
       <div className="w-full max-w-[520px] px-4 pt-[38px] pb-10" style={{ zoom: 0.9, transform: 'translateX(1px)' }}>
 
@@ -196,30 +216,37 @@ export default function AuthScreen({ onSuccess, onDemoMode }: Props) {
 
         {isSupabaseConfigured ? (
           <div
-            className="relative bg-white/15 backdrop-blur-2xl border border-white/60 rounded-[24px] overflow-hidden"
+            className="relative bg-white rounded-[24px] overflow-hidden border border-[#e4e9f2]"
             style={{
-              backgroundImage: 'linear-gradient(135deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.06) 40%, rgba(255,255,255,0) 60%)',
               boxShadow:
-                '0 24px 60px rgba(30,41,80,0.12), inset 0 1.5px 0 rgba(255,255,255,0.7), inset 0 -1px 0 rgba(255,255,255,0.3)',
+                '0 24px 60px rgba(30,41,80,0.14), 0 8px 20px rgba(30,41,80,0.06), 0 2px 6px rgba(30,41,80,0.04)',
             }}
           >
 
             {/* Tabs — szklane segmenty; ukryj przy reset */}
             {mode !== 'reset' && (
-              <div className="flex gap-2 mx-5 mt-5 mb-0 rounded-full p-1.5 bg-white/20 backdrop-blur-md border border-white/45" style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 2px rgba(15,23,42,0.06)' }}>
+              <div className="mx-5 mt-5 mb-0">
+              <div className="flex gap-2">
                 {(['login', 'register'] as const).map((m) => (
                   <button
                     key={m}
                     onClick={() => switchMode(m)}
                     className={`flex-1 h-[52px] flex items-center justify-center gap-2.5 text-[15px] font-semibold rounded-full transition-all border ${
                       mode === m
-                        ? 'text-slate-800 bg-white/55 border-white/80 shadow-[0_4px_14px_rgba(15,23,42,0.10)]'
-                        : 'text-slate-600 bg-white/5 border-white/30 hover:bg-white/30'
+                        ? 'text-slate-800 border-white/90'
+                        : 'text-slate-600 border-white/50 hover:border-[#cfe3f7]'
                     }`}
                     style={
                       mode === m
-                        ? { backgroundImage: 'linear-gradient(180deg, rgba(255,255,255,0.6) 0%, rgba(233,238,245,0.5) 100%)' }
-                        : undefined
+                        ? {
+                            backgroundImage: 'linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(240,249,255,0.85) 60%, rgba(226,240,253,0.9) 100%)',
+                            backdropFilter: 'blur(6px)',
+                            boxShadow: '0 5px 16px rgba(100,150,230,0.22), inset 0 1.5px 0 rgba(255,255,255,1)',
+                          }
+                        : {
+                            backgroundImage: 'linear-gradient(160deg, #f2f9ff 0%, #e9f4fd 100%)',
+                            boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.8), 0 2px 6px rgba(110,150,220,0.08)',
+                          }
                     }
                   >
                     {m === 'login'
@@ -228,6 +255,7 @@ export default function AuthScreen({ onSuccess, onDemoMode }: Props) {
                     {m === 'login' ? 'Logowanie' : 'Rejestracja'}
                   </button>
                 ))}
+              </div>
               </div>
             )}
 

@@ -67,7 +67,7 @@ export default function Sidebar({ active, onChange, mobileOpen, onClose, familyN
         <div className="flex items-center gap-3 px-4 border-b border-gray-100 flex-shrink-0"
           style={{ paddingTop: `calc(env(safe-area-inset-top) + 1rem)`, paddingBottom: '1rem' }}
         >
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-lg shadow flex-shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#4f8ef7] to-[#7f9dfb] flex items-center justify-center text-lg shadow flex-shrink-0">
             <Home className="w-5 h-5 text-white" />
           </div>
           <div className="min-w-0">

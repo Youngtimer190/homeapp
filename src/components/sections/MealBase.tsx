@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BookOpen, FileText, Pencil, Plus, Search, ShoppingBasket, Trash2 } from 'lucide-react';
 import { Meal, MealBaseItem } from '../../types';
 import { newId } from '../../utils/id';
 import ConfirmDialog from '../ConfirmDialog';
@@ -202,14 +203,15 @@ export default function MealBase({ mealBase, setMealBase, meals, setMeals, defau
             placeholder="Szukaj: nazwa, składniki, notatka..."
             className="w-full border border-gray-200 rounded-xl pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
           />
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none">🔍</span>
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"><Search className="w-4 h-4" /></span>
         </div>
         <button
           onClick={openAdd}
           className="flex items-center justify-center gap-1.5 bg-orange-500 hover:bg-orange-600 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow transition flex-shrink-0"
         >
-          <span className="text-lg leading-none">+</span>
+          <Plus className="w-4 h-4" />
           Dodaj do bazy
+
         </button>
       </div>
 
@@ -257,7 +259,7 @@ export default function MealBase({ mealBase, setMealBase, meals, setMeals, defau
       {/* Lista wpisów */}
       {mealBase.length === 0 ? (
         <div className="bg-white rounded-2xl border border-dashed border-gray-200 p-10 text-center">
-          <p className="text-4xl mb-3">📖</p>
+          <BookOpen className="w-10 h-10 mx-auto mb-3 text-gray-300" />
           <p className="text-gray-500 font-medium">Baza posiłków jest pusta</p>
           <p className="text-gray-400 text-sm mt-1">
             Dodaj posiłki, które gotujesz często — potem dodasz je do planu jednym kliknięciem
@@ -266,12 +268,12 @@ export default function MealBase({ mealBase, setMealBase, meals, setMeals, defau
             onClick={openAdd}
             className="mt-4 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-semibold transition"
           >
-            + Dodaj pierwszy posiłek
+            <Plus className="w-4 h-4 inline -mt-0.5" /> Dodaj pierwszy posiłek
           </button>
         </div>
       ) : filtered.length === 0 ? (
         <div className="bg-white rounded-2xl border border-dashed border-gray-200 p-10 text-center">
-          <p className="text-3xl mb-2">🔍</p>
+          <Search className="w-8 h-8 mx-auto mb-2 text-gray-300" />
           <p className="text-gray-500 font-medium">Brak pasujących posiłków</p>
           <button
             onClick={() => { setSearch(''); setCategory('all'); }}
@@ -301,11 +303,11 @@ export default function MealBase({ mealBase, setMealBase, meals, setMeals, defau
                 )}
 
                 {item.ingredients && (
-                  <span className="text-xs text-gray-400 mt-2 line-clamp-2 break-words">🧺 {item.ingredients}</span>
+                  <span className="text-xs text-gray-400 mt-2 line-clamp-2 break-words inline-flex items-center gap-1"><ShoppingBasket className="w-3 h-3 flex-shrink-0" />{item.ingredients}</span>
                 )}
                 {item.notes && (
-                  <span className="text-xs text-gray-500 mt-1 line-clamp-2 italic break-words">
-                    📝 {item.notes}
+                  <span className="text-xs text-gray-500 mt-1 line-clamp-2 italic break-words inline-flex items-center gap-1">
+                    <FileText className="w-3 h-3 flex-shrink-0" />{item.notes}
                   </span>
                 )}
 
@@ -321,17 +323,19 @@ export default function MealBase({ mealBase, setMealBase, meals, setMeals, defau
                 </button>
                 <button
                   onClick={() => openEdit(item)}
-                  className="text-xs px-3 py-2 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200 font-medium transition"
+                  className="w-8 h-8 flex items-center justify-center rounded-lg bg-orange-100 text-orange-600 hover:bg-orange-200 transition shadow-sm"
                   title="Edytuj"
+                  aria-label={`Edytuj: ${item.name}`}
                 >
-                  ✏️
+                  <Pencil className="w-3.5 h-3.5" />
                 </button>
                 <button
                   onClick={() => setConfirmId(item.id)}
-                  className="text-xs px-3 py-2 rounded-lg bg-gray-100 text-gray-600 hover:bg-red-100 hover:text-red-600 font-medium transition"
+                  className="w-8 h-8 flex items-center justify-center rounded-lg bg-red-100 text-red-600 hover:bg-red-200 transition shadow-sm"
                   title="Usuń"
+                  aria-label={`Usuń: ${item.name}`}
                 >
-                  🗑
+                  <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
@@ -532,7 +536,7 @@ export function MealBasePicker({ isOpen, onClose, items, onSelect, title = 'Wybi
               className="w-full border border-gray-200 rounded-xl pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
               autoFocus
             />
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none">🔍</span>
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"><Search className="w-4 h-4" /></span>
           </div>
 
           {filtered.length === 0 ? (

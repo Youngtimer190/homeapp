@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BookOpen, FileText, Pencil, Plus, ShoppingBasket, Star, Trash2, Utensils } from 'lucide-react';
 import { Meal, MealBaseItem } from '../../types';
 import { newId } from '../../utils/id';
 import ConfirmDialog from '../ConfirmDialog';
@@ -258,7 +259,7 @@ const selDisplay = selDateObj.toLocaleDateString('pl-PL', { weekday: 'long', day
               : 'border-transparent text-gray-400 hover:text-gray-600'
           }`}
         >
-          🍽️ Plan posiłków
+          <Utensils className="w-4 h-4" /> Plan posiłków
         </button>
         <button
           onClick={() => setTab('base')}
@@ -268,7 +269,7 @@ const selDisplay = selDateObj.toLocaleDateString('pl-PL', { weekday: 'long', day
               : 'border-transparent text-gray-400 hover:text-gray-600'
           }`}
         >
-          📖 Baza posiłków
+          <BookOpen className="w-4 h-4" /> Baza posiłków
           {mealBase.length > 0 && (
             <span className="text-xs px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-600">
               {mealBase.length}
@@ -403,20 +404,20 @@ const selDisplay = selDateObj.toLocaleDateString('pl-PL', { weekday: 'long', day
               onClick={() => setShowBasePicker(true)}
               className="flex items-center gap-1.5 px-3 py-2 bg-orange-50 text-orange-600 hover:bg-orange-100 rounded-xl text-xs font-semibold transition flex-shrink-0"
             >
-              📖 Z bazy
+              <BookOpen className="w-3.5 h-3.5" /> Z bazy
             </button>
           </div>
 
           {dayMeals.length === 0 ? (
             <div className="bg-white rounded-2xl border border-dashed border-gray-200 p-10 text-center">
-              <p className="text-4xl mb-3">🍽️</p>
+              <Utensils className="w-10 h-10 mx-auto mb-3 text-gray-300" />
               <p className="text-gray-500 font-medium">Brak zaplanowanych posiłków</p>
               <p className="text-gray-400 text-sm mt-1">Kliknij „Dodaj posiłek", aby zaplanować jadłospis</p>
               <button
                 onClick={openAdd}
                 className="mt-4 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-semibold transition"
               >
-                + Dodaj posiłek
+                <Plus className="w-4 h-4 inline -mt-0.5" /> Dodaj posiłek
               </button>
             </div>
           ) : (
@@ -616,10 +617,10 @@ function MealCard({
       >
         <span className="block font-semibold text-gray-900 text-sm break-words">{meal.name}</span>
         {meal.ingredients && (
-          <span className="text-xs text-gray-400 mt-1 line-clamp-2 break-words">🧺 {meal.ingredients}</span>
+          <span className="text-xs text-gray-400 mt-1 line-clamp-2 break-words inline-flex items-center gap-1"><ShoppingBasket className="w-3 h-3 flex-shrink-0" />{meal.ingredients}</span>
         )}
         {meal.notes && (
-          <span className="text-xs text-gray-500 mt-1 line-clamp-2 italic break-words">📝 {meal.notes}</span>
+          <span className="text-xs text-gray-500 mt-1 line-clamp-2 italic break-words inline-flex items-center gap-1"><FileText className="w-3 h-3 flex-shrink-0" />{meal.notes}</span>
         )}
         <span className="inline-block mt-2 text-xs font-semibold text-orange-500">Szczegóły ›</span>
       </button>
@@ -627,8 +628,8 @@ function MealCard({
       {/* Akcje — w osobnym wierszu, żeby nazwa nie zlewała się z przyciskami */}
       <div className="flex items-center gap-2 mt-3">
         {inBase ? (
-          <span className="text-xs px-2.5 py-2 rounded-lg bg-orange-50 text-orange-700 font-semibold whitespace-nowrap">
-            ⭐ W bazie
+          <span className="text-xs px-2.5 py-2 rounded-lg bg-orange-50 text-orange-700 font-semibold whitespace-nowrap inline-flex items-center gap-1">
+            <Star className="w-3.5 h-3.5" /> W bazie
           </span>
         ) : (
           <button
@@ -638,24 +639,28 @@ function MealCard({
             aria-label={`Zapisz w bazie posiłków: ${meal.name}`}
             className="w-9 h-9 flex items-center justify-center rounded-lg bg-gray-100 text-gray-600 hover:bg-orange-100 hover:text-orange-600 font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
           >
-            ⭐
+            <Star className="w-4 h-4" />
           </button>
         )}
 
-        <div className="flex items-center gap-2 ml-auto">
+        <div className="flex items-center gap-1.5 ml-auto">
           <button
             type="button"
             onClick={() => onEdit(meal)}
-            className="text-xs px-3 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400"
+            title="Edytuj posiłek"
+            aria-label={`Edytuj posiłek: ${meal.name}`}
+            className="w-8 h-8 flex items-center justify-center rounded-lg bg-orange-100 text-orange-600 hover:bg-orange-200 transition shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
           >
-            ✏️ Edytuj
+            <Pencil className="w-3.5 h-3.5" />
           </button>
           <button
             type="button"
             onClick={() => onDelete(meal.id)}
-            className="text-xs px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+            title="Usuń posiłek"
+            aria-label={`Usuń posiłek: ${meal.name}`}
+            className="w-8 h-8 flex items-center justify-center rounded-lg bg-red-100 text-red-600 hover:bg-red-200 transition shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
           >
-            🗑 Usuń
+            <Trash2 className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Home, LogOut } from 'lucide-react';
+import { Home, LogOut, LogIn, HardDrive } from 'lucide-react';
 import NotificationsBell from './components/NotificationsBell';
 import { Section } from './types';
 import Sidebar from './components/Sidebar';
@@ -102,7 +102,7 @@ function AppLayout({ data, isLocalMode, userEmail, onSignOut, onDeleteAccount, o
               <>
                 <span className="text-gray-300 flex-shrink-0">/</span>
                 <span className="text-sm font-semibold text-gray-900 truncate">
-                  {sectionTitles[active].icon} {sectionTitles[active].label}
+                  {sectionTitles[active].label}
                 </span>
               </>
             )}
@@ -119,7 +119,7 @@ function AppLayout({ data, isLocalMode, userEmail, onSignOut, onDeleteAccount, o
             {isLocalMode ? (
               <div className="flex items-center gap-2">
                 <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-amber-50 text-amber-700 rounded-lg text-xs font-medium">
-                  <span>💾</span>
+                  <HardDrive className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Demo</span>
                 </div>
                 {onExitDemo && (
@@ -127,7 +127,7 @@ function AppLayout({ data, isLocalMode, userEmail, onSignOut, onDeleteAccount, o
                     onClick={onExitDemo}
                     className="flex items-center gap-1.5 px-2.5 py-1.5 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 rounded-lg text-xs font-semibold transition"
                   >
-                    <span>🔑</span>
+                    <LogIn className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Zaloguj</span>
                   </button>
                 )}
@@ -249,7 +249,7 @@ function SupabaseApp({ onExitToAuth }: { onExitToAuth: () => void }) {
     return (
       <div className="min-h-dvh bg-gradient-to-br from-indigo-50 via-white to-violet-50 flex items-center justify-center" style={{ fontFamily: "'Inter', sans-serif" }}>
         <div className="text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-2xl shadow-lg mb-4 animate-pulse">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-[#4f8ef7] to-[#7f9dfb] rounded-2xl shadow-lg mb-4 animate-pulse">
             <Home className="w-8 h-8 text-white" />
           </div>
           <p className="text-gray-400 text-sm font-medium">Ładowanie danych...</p>
@@ -337,7 +337,7 @@ export default function App() {
     return (
       <div className="min-h-dvh bg-gradient-to-br from-indigo-50 via-white to-violet-50 flex items-center justify-center" style={{ fontFamily: "'Inter', sans-serif" }}>
         <div className="text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-2xl shadow-lg mb-4 animate-pulse">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-[#4f8ef7] to-[#7f9dfb] rounded-2xl shadow-lg mb-4 animate-pulse">
             <Home className="w-8 h-8 text-white" />
           </div>
           <p className="text-gray-400 text-sm font-medium">Ładowanie...</p>

@@ -7,10 +7,14 @@ import type { Section, Transaction, Task, Vehicle, Pet, Member } from '../types'
 
 export type DigestSeverity = 'error' | 'warning' | 'info';
 
+// Klucz ikony Lucide-renderowanej w Dashboardzie; push używa tylko `message`.
+export type DigestIcon = 'syringe' | 'worm' | 'bug' | 'cake';
+
 export interface DigestAlert {
   type: DigestSeverity;
   message: string;
   section: Section;
+  icon?: DigestIcon;
 }
 
 export interface DigestInput {
@@ -69,11 +73,11 @@ export function buildDigestAlerts(input: DigestInput): DigestAlert[] {
       if (d !== null && d <= 14) alerts.push({ type: d < 0 ? 'error' : 'warning', message: `Wizyta weterynarz ${p.name}: ${d < 0 ? 'przekroczona!' : `za ${d} dni`}`, section: 'pets' });
     }
     const dv = daysUntil(p.vaccinationsDate);
-    if (dv !== null && dv <= 30) alerts.push({ type: dv < 0 ? 'error' : 'warning', message: `💉 Szczepienia ${p.name}: ${dv < 0 ? 'nieaktualne!' : `za ${dv} dni`}`, section: 'pets' });
+    if (dv !== null && dv <= 30) alerts.push({ type: dv < 0 ? 'error' : 'warning', icon: 'syringe', message: `Szczepienia ${p.name}: ${dv < 0 ? 'nieaktualne!' : `za ${dv} dni`}`, section: 'pets' });
     const dd = daysUntil(p.dewormingDate);
-    if (dd !== null && dd <= 14) alerts.push({ type: dd < 0 ? 'error' : 'warning', message: `🪱 Odrobaczenie ${p.name}: ${dd < 0 ? 'nieaktualne!' : `za ${dd} dni`}`, section: 'pets' });
+    if (dd !== null && dd <= 14) alerts.push({ type: dd < 0 ? 'error' : 'warning', icon: 'worm', message: `Odrobaczenie ${p.name}: ${dd < 0 ? 'nieaktualne!' : `za ${dd} dni`}`, section: 'pets' });
     const dt = daysUntil(p.tickProtectionDate);
-    if (dt !== null && dt <= 14) alerts.push({ type: dt < 0 ? 'error' : 'warning', message: `🕷️ Ochrona kleszcze ${p.name}: ${dt < 0 ? 'nieaktualna!' : `za ${dt} dni`}`, section: 'pets' });
+    if (dt !== null && dt <= 14) alerts.push({ type: dt < 0 ? 'error' : 'warning', icon: 'bug', message: `Ochrona kleszcze ${p.name}: ${dt < 0 ? 'nieaktualna!' : `za ${dt} dni`}`, section: 'pets' });
   });
 
   const upcomingBirthday = members
@@ -87,7 +91,7 @@ export function buildDigestAlerts(input: DigestInput): DigestAlert[] {
     .sort((a, b) => a.days - b.days)[0];
 
   if (upcomingBirthday && upcomingBirthday.days <= 14) {
-    alerts.push({ type: 'info', message: `🎂 Urodziny ${upcomingBirthday.name} za ${upcomingBirthday.days === 0 ? 'DZIŚ!' : `${upcomingBirthday.days} dni`}`, section: 'members' });
+    alerts.push({ type: 'info', icon: 'cake', message: `Urodziny ${upcomingBirthday.name} za ${upcomingBirthday.days === 0 ? 'DZIŚ!' : `${upcomingBirthday.days} dni`}`, section: 'members' });
   }
 
   // Najpilniejsze najpierw: czerwone → żółte → niebieskie (sortowanie stabilne w V8).

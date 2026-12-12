@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AlertTriangle, Calendar, CalendarRange, CheckCircle2, CheckSquare, Circle, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { Task } from '../../types';
 import ConfirmDialog from '../ConfirmDialog';
 import Modal from '../Modal';
@@ -24,7 +25,11 @@ const statusColor: Record<string, string> = {
   'in-progress': 'bg-blue-100 text-blue-600',
   done: 'bg-emerald-100 text-emerald-700',
 };
-const statusIcon: Record<string, string> = { todo: '⭕', 'in-progress': '🔄', done: '✅' };
+const statusIcon: Record<string, React.ComponentType<{ className?: string }>> = {
+  todo: Circle,
+  'in-progress': RefreshCw,
+  done: CheckCircle2,
+};
 
 const MONTH_NAMES = [
   'Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec',
@@ -288,7 +293,10 @@ export default function Tasks({ tasks, setTasks, members }: Props) {
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                   }`}
                 >
-                  {s === 'all' ? `Wszystkie (${dayCounts.all})` : `${statusIcon[s]} ${statusLabel[s]} (${dayCounts[s]})`}
+                  {s === 'all'
+                            ? `Wszystkie (${dayCounts.all})`
+                            : (() => { const I = statusIcon[s]; return <><I className="w-3.5 h-3.5 inline -mt-0.5" /> {statusLabel[s]} ({dayCounts[s]})</>; })()}
+                        
                 </button>
               ))}
             </div>
@@ -313,11 +321,11 @@ export default function Tasks({ tasks, setTasks, members }: Props) {
 
             {filteredTasks.length === 0 ? (
               <div className="bg-white rounded-2xl border border-dashed border-gray-200 p-10 text-center">
-                <p className="text-4xl mb-3">✅</p>
+                <CheckSquare className="w-10 h-10 mx-auto mb-3 text-emerald-500" />
                 <p className="text-gray-500 font-medium">Brak zadań w tej kategorii</p>
                 <p className="text-gray-400 text-sm mt-1">Dodaj nowe zadanie lub zmień filtr</p>
                 <button onClick={openAdd} className="mt-4 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold transition">
-                  + Dodaj zadanie
+                  <Plus className="w-4 h-4 inline -mt-0.5" /> Dodaj zadanie
                 </button>
               </div>
             ) : (
@@ -331,12 +339,12 @@ export default function Tasks({ tasks, setTasks, members }: Props) {
                       <h4 className={`font-semibold text-gray-900 leading-snug ${task.status === 'done' ? 'line-through text-gray-400' : ''}`}>
                         {task.title}
                       </h4>
-                      <div className="flex items-center gap-2">
-                        <button onClick={() => openEdit(task)} className="text-xs px-3 py-1.5 rounded-lg bg-orange-500 text-white hover:bg-orange-600 font-medium transition shadow-sm">
-                          ✏️ Edytuj
+                      <div className="flex items-center gap-1.5">
+                        <button onClick={() => openEdit(task)} title="Edytuj zadanie" aria-label="Edytuj zadanie" className="w-8 h-8 flex items-center justify-center rounded-lg bg-orange-100 text-orange-600 hover:bg-orange-200 transition shadow-sm">
+                          <Pencil className="w-3.5 h-3.5" />
                         </button>
-                        <button onClick={() => openDelete(task.id)} className="text-xs px-3 py-1.5 rounded-lg bg-red-500 text-white hover:bg-red-600 font-medium transition shadow-sm">
-                          🗑 Usuń
+                        <button onClick={() => openDelete(task.id)} title="Usuń zadanie" aria-label="Usuń zadanie" className="w-8 h-8 flex items-center justify-center rounded-lg bg-red-100 text-red-600 hover:bg-red-200 transition shadow-sm">
+                          <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </div>
@@ -346,11 +354,11 @@ export default function Tasks({ tasks, setTasks, members }: Props) {
                         {priorityLabel[task.priority]}
                       </span>
                       <span className={`text-xs px-2 py-1 rounded-lg font-medium ${statusColor[task.status]}`}>
-                        {statusIcon[task.status]} {statusLabel[task.status]}
+                        {(() => { const I = statusIcon[task.status]; return <I className="w-3.5 h-3.5 inline -mt-0.5" />; })()} {statusLabel[task.status]}
                       </span>
                       {task.dueDateEnd && (
                         <span className="text-xs px-2 py-1 rounded-lg font-medium bg-violet-100 text-violet-700">
-                          📅 Zakres dat
+                          <CalendarRange className="w-3.5 h-3.5" /> Zakres dat
                         </span>
                       )}
                     </div>
@@ -367,8 +375,13 @@ export default function Tasks({ tasks, setTasks, members }: Props) {
                         <span className={`${task.status !== 'done' && !task.dueDateEnd && isOverdue(task.dueDate) ? 'text-red-500 font-semibold' : ''}`}>
                           {task.dueDateEnd
                             ? `${fmtDate(task.dueDate)} – ${fmtDate(task.dueDateEnd)}`
-                            : `${task.status !== 'done' && isOverdue(task.dueDate) ? '⚠️ ' : '📅 '}${fmtDate(task.dueDate)}`
+                            : fmtDate(task.dueDate)
                           }
+                          {task.dueDate && task.status !== 'done' && !task.dueDateEnd && (
+                            isOverdue(task.dueDate)
+                              ? <AlertTriangle className="w-3.5 h-3.5 inline ml-1" />
+                              : <Calendar className="w-3.5 h-3.5 inline ml-1" />
+                          )}
                         </span>
                       )}
                     </div>
@@ -382,7 +395,7 @@ export default function Tasks({ tasks, setTasks, members }: Props) {
                             : 'text-gray-400 hover:bg-gray-50'
                           }`}
                         >
-                          {statusIcon[s]}
+                          {(() => { const I = statusIcon[s]; return <I className="w-4 h-4 mx-auto" />; })()}
                         </button>
                       ))}
                     </div>

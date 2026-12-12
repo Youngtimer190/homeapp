@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
+import { Briefcase, Landmark, ShoppingBag, Plug, Film, Fuel, Pill, Utensils, Pin, CreditCard, TrendingUp, TrendingDown, Check, AlertTriangle, BarChart2, Banknote, FileText, Wallet, Pencil, Trash2, User } from 'lucide-react';
 import { Transaction } from '../../types';
 import ConfirmDialog from '../ConfirmDialog';
 import Modal from '../Modal';
@@ -12,9 +13,9 @@ interface Props {
 const categories = ['Wynagrodzenie', 'Oszczędności', 'Zakupy', 'Rachunki', 'Rozrywka', 'Transport', 'Zdrowie', 'Jedzenie', 'Inne'];
 const incomeCategories = ['Wynagrodzenie', 'Oszczędności', 'Inne'];
 
-const categoryIcons: Record<string, string> = {
-  Wynagrodzenie: '💼', Oszczędności: '🏦', Zakupy: '🛍️', Rachunki: '🔌', Rozrywka: '🎬',
-  Transport: '⛽', Zdrowie: '💊', Jedzenie: '🍽️', Inne: '📌',
+const categoryIcons: Record<string, React.ReactNode> = {
+  Wynagrodzenie: <Briefcase className="w-5 h-5" />, Oszczędności: <Landmark className="w-5 h-5" />, Zakupy: <ShoppingBag className="w-5 h-5" />, Rachunki: <Plug className="w-5 h-5" />, Rozrywka: <Film className="w-5 h-5" />,
+  Transport: <Fuel className="w-5 h-5" />, Zdrowie: <Pill className="w-5 h-5" />, Jedzenie: <Utensils className="w-5 h-5" />, Inne: <Pin className="w-5 h-5" />,
 };
 
 const categoryColors: Record<string, string> = {
@@ -244,25 +245,25 @@ export default function Budget({ transactions, setTransactions, memberNames }: P
 
       {/* Summary cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
-        <div className="bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl sm:rounded-2xl p-3 sm:p-5 text-white shadow-lg">
-          <p className="text-emerald-100 text-xs font-medium">Przychody</p>
-          <p className="text-base sm:text-2xl font-bold mt-1 truncate">{fmt(income)}</p>
-          <p className="text-emerald-200 text-xs mt-1 sm:mt-2">📈 Ten miesiąc</p>
+        <div className="bg-gradient-to-br from-white to-emerald-100/60 border border-[#e4e9f2] rounded-xl sm:rounded-2xl p-3 sm:p-5 shadow-sm">
+          <p className="text-gray-500 text-xs font-medium">Przychody</p>
+          <p className="text-base sm:text-2xl font-bold text-emerald-600 mt-1 truncate">{fmt(income)}</p>
+          <p className="text-gray-400 text-xs mt-1 sm:mt-2"><TrendingUp className="w-3 h-3 inline mr-1" />Ten miesiąc</p>
         </div>
-        <div className="bg-gradient-to-br from-red-500 to-rose-600 rounded-xl sm:rounded-2xl p-3 sm:p-5 text-white shadow-lg">
-          <p className="text-red-100 text-xs font-medium">Wydatki</p>
-          <p className="text-base sm:text-2xl font-bold mt-1 truncate">{fmt(expense)}</p>
-          <p className="text-red-200 text-xs mt-1 sm:mt-2">📉 Ten miesiąc</p>
+        <div className="bg-gradient-to-br from-white to-red-100/60 border border-[#e4e9f2] rounded-xl sm:rounded-2xl p-3 sm:p-5 shadow-sm">
+          <p className="text-gray-500 text-xs font-medium">Wydatki</p>
+          <p className="text-base sm:text-2xl font-bold text-red-500 mt-1 truncate">{fmt(expense)}</p>
+          <p className="text-gray-400 text-xs mt-1 sm:mt-2"><TrendingDown className="w-3 h-3 inline mr-1" />Ten miesiąc</p>
         </div>
-        <div className={`bg-gradient-to-br ${balance >= 0 ? 'from-blue-500 to-indigo-600' : 'from-orange-500 to-red-600'} rounded-xl sm:rounded-2xl p-3 sm:p-5 text-white shadow-lg`}>
-          <p className="text-blue-100 text-xs font-medium">Bilans miesiąca</p>
-          <p className="text-base sm:text-2xl font-bold mt-1 truncate">{fmt(balance)}</p>
-          <p className="text-blue-200 text-xs mt-1 sm:mt-2">{balance >= 0 ? '✅ Dodatni' : '⚠️ Ujemny'}</p>
+        <div className={`bg-gradient-to-br from-white to-blue-100/50 border rounded-xl sm:rounded-2xl p-3 sm:p-5 shadow-sm ${balance >= 0 ? 'border-[#e4e9f2]' : 'border-red-200'}`}>
+          <p className="text-gray-500 text-xs font-medium">Bilans miesiąca</p>
+          <p className={`text-base sm:text-2xl font-bold mt-1 truncate ${balance >= 0 ? 'text-[#2b63d0]' : 'text-red-500'}`}>{fmt(balance)}</p>
+          <p className="text-gray-400 text-xs mt-1 sm:mt-2">{balance >= 0 ? <span className="text-emerald-600"><Check className="w-3 h-3 inline mr-1" />Dodatni</span> : <span className="text-red-500"><AlertTriangle className="w-3 h-3 inline mr-1" />Ujemny</span>}</p>
         </div>
-        <div className={`bg-gradient-to-br ${cumulativeBalance >= 0 ? 'from-violet-500 to-purple-600' : 'from-rose-600 to-red-700'} rounded-xl sm:rounded-2xl p-3 sm:p-5 text-white shadow-lg`}>
-          <p className="text-violet-100 text-xs font-medium">Saldo łączne</p>
-          <p className="text-base sm:text-2xl font-bold mt-1 truncate">{fmt(cumulativeBalance)}</p>
-          <p className="text-violet-200 text-xs mt-1 sm:mt-2">📊 Do końca miesiąca</p>
+        <div className={`bg-gradient-to-br from-white to-blue-100/50 border rounded-xl sm:rounded-2xl p-3 sm:p-5 shadow-sm ${cumulativeBalance >= 0 ? 'border-[#e4e9f2]' : 'border-red-200'}`}>
+          <p className="text-gray-500 text-xs font-medium">Saldo łączne</p>
+          <p className={`text-base sm:text-2xl font-bold mt-1 truncate ${cumulativeBalance >= 0 ? 'text-slate-900' : 'text-red-500'}`}>{fmt(cumulativeBalance)}</p>
+          <p className="text-gray-400 text-xs mt-1 sm:mt-2"><BarChart2 className="w-3 h-3 inline mr-1" />Do końca miesiąca</p>
         </div>
       </div>
 
@@ -288,7 +289,7 @@ export default function Budget({ transactions, setTransactions, memberNames }: P
           <div className="divide-y divide-gray-50 max-h-[420px] overflow-y-auto">
             {filtered.length === 0 && (
               <div className="py-14 text-center">
-                <p className="text-4xl mb-3">💸</p>
+                <Banknote className="w-9 h-9 mx-auto mb-3 text-gray-400" />
                 <p className="text-gray-400 text-sm font-medium">Brak transakcji w {MONTHS_PL[viewMonth]} {viewYear}</p>
                 <button
                   onClick={openAdd}
@@ -301,16 +302,16 @@ export default function Budget({ transactions, setTransactions, memberNames }: P
             {filtered.map(t => (
               <div key={t.id} className="flex items-center gap-4 px-5 py-3 hover:bg-gray-50 transition group">
                 <div className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center text-base flex-shrink-0">
-                  {categoryIcons[t.category] || '💳'}
+                  {categoryIcons[t.category] || <CreditCard className="w-5 h-5" />}
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-gray-900 truncate">{t.description}</p>
                   <p className="text-xs text-gray-400">
                     {t.category} · {fmtDate(t.date)}
-                    {t.addedBy && <span className="ml-1 text-gray-500">· 👤 {t.addedBy}</span>}
+                    {t.addedBy && <span className="ml-1 text-gray-500">· <User className="w-3 h-3 inline -mt-0.5" /> {t.addedBy}</span>}
                   </p>
                   {t.notes && (
-                    <p className="text-xs text-gray-500 mt-1 line-clamp-2 italic">📝 {t.notes}</p>
+                    <p className="text-xs text-gray-500 mt-1 line-clamp-2 italic"><FileText className="w-3 h-3 inline mr-1" />{t.notes}</p>
                   )}
                 </div>
                 <div className="text-right flex-shrink-0">
@@ -318,17 +319,23 @@ export default function Budget({ transactions, setTransactions, memberNames }: P
                     {t.type === 'income' ? '+' : '-'}{fmt(t.amount)}
                   </p>
                 </div>
-                <div className="opacity-100 flex items-center gap-1 transition">
+                <div className="opacity-100 flex items-center gap-1.5 transition">
                   <button
                     onClick={() => openEdit(t)}
-                    className="w-7 h-7 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-500 flex items-center justify-center text-xs transition"
-                    title="Edytuj"
-                  >✏️</button>
-                   <button
-                     onClick={() => openDelete(t.id)}
-                     className="w-7 h-7 rounded-lg bg-red-50 hover:bg-red-100 text-red-400 hover:text-red-500 flex items-center justify-center text-sm transition"
-                     title="Usuń"
-                   >×</button>
+                    title="Edytuj transakcję"
+                    aria-label="Edytuj transakcję"
+                    className="w-8 h-8 flex items-center justify-center rounded-lg bg-orange-100 text-orange-600 hover:bg-orange-200 transition shadow-sm"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => openDelete(t.id)}
+                    title="Usuń transakcję"
+                    aria-label="Usuń transakcję"
+                    className="w-8 h-8 flex items-center justify-center rounded-lg bg-red-100 text-red-600 hover:bg-red-200 transition shadow-sm"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </div>
             ))}
@@ -370,7 +377,7 @@ export default function Budget({ transactions, setTransactions, memberNames }: P
             })}
             {byCategory.length === 0 && (
               <div className="py-8 text-center">
-                <p className="text-3xl mb-2">📊</p>
+                <BarChart2 className="w-7 h-7 mx-auto mb-2 text-gray-400" />
                 <p className="text-gray-400 text-sm">Brak wydatków w tym miesiącu</p>
               </div>
             )}
@@ -414,11 +421,11 @@ export default function Budget({ transactions, setTransactions, memberNames }: P
                 <button
                   onClick={() => setForm(f => ({ ...f, type: 'expense', category: 'Zakupy' }))}
                   className={`flex-1 py-2.5 text-sm font-semibold transition ${form.type === 'expense' ? 'bg-red-500 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
-                >💸 Wydatek</button>
+                ><Banknote className="w-4 h-4 inline mr-1.5" />Wydatek</button>
                 <button
                   onClick={() => setForm(f => ({ ...f, type: 'income', category: 'Wynagrodzenie' }))}
                   className={`flex-1 py-2.5 text-sm font-semibold transition ${form.type === 'income' ? 'bg-emerald-500 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
-                >💰 Przychód</button>
+                ><Wallet className="w-4 h-4 inline mr-1.5" />Przychód</button>
               </div>
                <div>
                  <label className="block text-xs text-gray-500 mb-1 ml-1">Opis *</label>
@@ -471,7 +478,7 @@ export default function Budget({ transactions, setTransactions, memberNames }: P
                    onChange={e => setForm(f => ({ ...f, category: e.target.value }))}
                    className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 bg-white"
                  >
-                   {(form.type === 'income' ? incomeCategories : categories.filter(c => c !== 'Wynagrodzenie' && c !== 'Oszczędności')).map(c => <option key={c} value={c}>{categoryIcons[c]} {c}</option>)}
+                   {(form.type === 'income' ? incomeCategories : categories.filter(c => c !== 'Wynagrodzenie' && c !== 'Oszczędności')).map(c => <option key={c} value={c}>{c}</option>)}
                  </select>
                </div>
 

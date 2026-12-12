@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Trash2 } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { useScrollLock } from '../hooks/useScrollLock';
 
@@ -53,8 +54,8 @@ export default function ConfirmDialog({
       {/* Dialog */}
       <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-sm flex flex-col items-center gap-5 p-6 z-10">
         {/* Icon */}
-        <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center text-3xl flex-shrink-0">
-          🗑️
+        <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+          <Trash2 className="w-7 h-7 text-red-500" />
         </div>
 
         {/* Text */}

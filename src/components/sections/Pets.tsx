@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AlertTriangle, Bell, Bug, Cake, Calendar, Clock, FileText, PawPrint, Pencil, Plus, Scale, ShieldCheck, Stethoscope, Syringe, Trash2, Worm } from 'lucide-react';
 import { Pet } from '../../types';
 import ConfirmDialog from '../ConfirmDialog';
 import Modal from '../Modal';
@@ -36,7 +37,7 @@ const emptyForm = (): Omit<Pet, 'id'> => {
     onChange,
     onDateChange,
   }: {
-    label: string; icon: string;
+    label: string; icon: React.ComponentType<{ className?: string }>;
     nameKey: keyof Omit<Pet, 'id'>;
     dateKey: keyof Omit<Pet, 'id'>;
     namePlaceholder: string;
@@ -44,9 +45,11 @@ const emptyForm = (): Omit<Pet, 'id'> => {
     dateValue: string;
     onChange: (nameKey: keyof Omit<Pet, 'id'>, value: string) => void;
     onDateChange: (dateKey: keyof Omit<Pet, 'id'>, value: string) => void;
-  }) => (
+  }) => {
+    const Icon = icon;
+    return (
     <div className="border border-gray-100 rounded-xl p-4 space-y-2 bg-gray-50">
-      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{icon} {label}</p>
+      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide"><Icon className="w-3.5 h-3.5 inline -mt-0.5 mr-1" /> {label}</p>
       <div className="grid grid-cols-2 gap-2">
          <input
            type="text"
@@ -70,6 +73,7 @@ const emptyForm = (): Omit<Pet, 'id'> => {
       </div>
     </div>
   );
+  };
 
   export default function Pets({ pets, setPets }: Props) {
   const [showForm, setShowForm] = useState(false);
@@ -170,11 +174,11 @@ const emptyForm = (): Omit<Pet, 'id'> => {
     ok: 'text-emerald-600',
     neutral: 'text-gray-500',
   };
-  const urgencyIcon: Record<string, string> = {
-    overdue: '🔴',
-    soon: '🟡',
-    ok: '🟢',
-    neutral: '⚪',
+  const urgencyDot: Record<string, string> = {
+    overdue: 'bg-red-500',
+    soon: 'bg-amber-400',
+    ok: 'bg-emerald-500',
+    neutral: 'bg-gray-300',
   };
 
   const ageSuffix = (age: number) => {
@@ -188,21 +192,21 @@ const emptyForm = (): Omit<Pet, 'id'> => {
     const items = [
       {
         label: 'Szczepienia',
-        icon: '💉',
+        icon: Syringe,
         name: pet.vaccinations,
         date: pet.vaccinationsDate,
         color: 'blue',
       },
       {
         label: 'Odrobaczenie',
-        icon: '🪱',
+        icon: Worm,
         name: pet.deworming,
         date: pet.dewormingDate,
         color: 'green',
       },
       {
         label: 'Ochrona przeciw kleszczom',
-        icon: '🕷️',
+        icon: Bug,
         name: pet.tickProtection,
         date: pet.tickProtectionDate,
         color: 'orange',
@@ -217,7 +221,7 @@ const emptyForm = (): Omit<Pet, 'id'> => {
 
     return (
       <div className="space-y-3">
-        <h4 className="text-sm font-bold text-gray-700 uppercase tracking-wide">🛡️ Profilaktyka</h4>
+        <h4 className="text-sm font-bold text-gray-700 uppercase tracking-wide"><ShieldCheck className="w-4 h-4 inline -mt-0.5 mr-1" /> Profilaktyka</h4>
         {items.map(item => {
           const c = colorMap[item.color];
           const urg = item.date ? urgency(item.date) : 'neutral';
@@ -227,7 +231,7 @@ const emptyForm = (): Omit<Pet, 'id'> => {
               <div className="flex items-start justify-between gap-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <span>{item.icon}</span>
+                    <item.icon className="w-4 h-4 text-gray-500" />
                     <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{item.label}</p>
                   </div>
                   {item.name ? (
@@ -238,8 +242,9 @@ const emptyForm = (): Omit<Pet, 'id'> => {
                 </div>
                 {item.date && (
                   <div className="text-right flex-shrink-0">
-                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${c.badge}`}>
-                      {urgencyIcon[urg]} {fmtDate(item.date)}
+                    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium ${c.badge}`}>
+                      <span className={`w-2 h-2 rounded-full ${urgencyDot[urg]}`} />
+                      {fmtDate(item.date)}
                     </span>
                     {days !== null && (
                       <p className={`text-xs mt-1 ${urgencyText[urg]}`}>
@@ -284,7 +289,7 @@ const emptyForm = (): Omit<Pet, 'id'> => {
           onClick={openAdd}
           className="flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-white px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-sm font-semibold shadow transition flex-shrink-0"
         >
-          <span className="text-lg leading-none">+</span>
+          <Plus className="w-4 h-4" />
           <span className="hidden sm:inline">Dodaj zwierzę</span>
           <span className="sm:hidden">Dodaj</span>
         </button>
@@ -292,7 +297,7 @@ const emptyForm = (): Omit<Pet, 'id'> => {
 
       {pets.length === 0 ? (
         <div className="bg-white rounded-2xl border border-gray-100 py-20 text-center text-gray-400">
-          <div className="text-6xl mb-3">🐾</div>
+          <PawPrint className="w-14 h-14 mx-auto mb-3 text-gray-300" />
           <p className="font-medium">Brak zwierząt</p>
           <p className="text-sm mt-1">Dodaj swojego pupila</p>
         </div>
@@ -320,16 +325,16 @@ const emptyForm = (): Omit<Pet, 'id'> => {
                     {/* Mini status profilaktyki */}
                     <div className="flex gap-1 mt-1.5">
                       {[
-                        { date: pet.vaccinationsDate, icon: '💉' },
-                        { date: pet.dewormingDate, icon: '🪱' },
-                        { date: pet.tickProtectionDate, icon: '🕷️' },
+                        { date: pet.vaccinationsDate, icon: Syringe },
+                        { date: pet.dewormingDate, icon: Worm },
+                        { date: pet.tickProtectionDate, icon: Bug },
                       ].map((item, i) => (
                         <span key={i} className={`text-xs px-1.5 py-0.5 rounded-full ${
                           !item.date ? 'bg-gray-100 text-gray-400' :
                           urgency(item.date) === 'overdue' ? 'bg-red-100 text-red-600' :
                           urgency(item.date) === 'soon' ? 'bg-amber-100 text-amber-600' :
                           'bg-emerald-100 text-emerald-600'
-                        }`}>{item.icon}</span>
+                        }`}><item.icon className="w-3.5 h-3.5" /></span>
                       ))}
                     </div>
                   </div>
@@ -354,8 +359,8 @@ const emptyForm = (): Omit<Pet, 'id'> => {
                         <h3 className="text-2xl font-bold">{selected.name}</h3>
                         <p className="text-white/80 mt-0.5">{selected.species} · {selected.breed}</p>
                         <div className="flex gap-4 mt-2 text-sm text-white/70">
-                           <span>🎂 {calculateAge(selected.birthDate)} {ageSuffix(calculateAge(selected.birthDate))}</span>
-                          <span>⚖️ {selected.weight} kg</span>
+                           <span><Cake className="w-3.5 h-3.5 inline -mt-0.5" /> {calculateAge(selected.birthDate)} {ageSuffix(calculateAge(selected.birthDate))}</span>
+                          <span><Scale className="w-3.5 h-3.5 inline -mt-0.5" /> {selected.weight} kg</span>
                         </div>
                       </div>
                     </div>
@@ -363,11 +368,11 @@ const emptyForm = (): Omit<Pet, 'id'> => {
                       <button
                         onClick={() => openEdit(selected)}
                         className="bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition"
-                      >✏️ Edytuj</button>
+                      ><Pencil className="w-3.5 h-3.5 inline -mt-0.5" /> Edytuj</button>
                        <button
                          onClick={() => { setConfirmId(selected.id); window.scrollTo(0, 0); }}
                          className="bg-white/20 hover:bg-red-500/70 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition"
-                       >🗑 Usuń</button>
+                       ><Trash2 className="w-3.5 h-3.5 inline -mt-0.5" /> Usuń</button>
                     </div>
                   </div>
                 </div>
@@ -377,15 +382,15 @@ const emptyForm = (): Omit<Pet, 'id'> => {
                    {/* Weterynarz + wizyty + data urodzenia */}
                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                      <div className="bg-gray-50 rounded-xl p-4">
-                       <p className="text-xs text-gray-500 mb-1">🏥 Weterynarz</p>
+                       <p className="text-xs text-gray-500 mb-1"><Stethoscope className="w-3.5 h-3.5 inline -mt-0.5" /> Weterynarz</p>
                        <p className="font-semibold text-gray-900">{selected.vet || '—'}</p>
                      </div>
                      <div className="bg-gray-50 rounded-xl p-4">
-                       <p className="text-xs text-gray-500 mb-1">📅 Ostatnia wizyta</p>
+                       <p className="text-xs text-gray-500 mb-1"><Calendar className="w-3.5 h-3.5 inline -mt-0.5" /> Ostatnia wizyta</p>
                        <p className="font-semibold text-gray-900">{fmtDate(selected.lastVisit)}</p>
                      </div>
                      <div className="bg-gray-50 rounded-xl p-4">
-                       <p className="text-xs text-gray-500 mb-1">🎂 Data urodzenia</p>
+                       <p className="text-xs text-gray-500 mb-1"><Cake className="w-3.5 h-3.5 inline -mt-0.5" /> Data urodzenia</p>
                        <p className="font-semibold text-gray-900">{fmtDate(selected.birthDate)}</p>
                      </div>
                    </div>
@@ -393,21 +398,21 @@ const emptyForm = (): Omit<Pet, 'id'> => {
                   {/* Następna wizyta */}
                   {selected.noNextVisit ? (
                     <div className="rounded-xl p-4 border bg-gray-50 border-gray-200">
-                      <p className="text-xs text-gray-500 mb-1">⏰ Następna wizyta</p>
+                      <p className="text-xs text-gray-500 mb-1"><Clock className="w-3.5 h-3.5 inline -mt-0.5" /> Następna wizyta</p>
                       <p className="font-semibold text-gray-400 italic">Nie zaplanowano</p>
                     </div>
                   ) : (
                     <div className={`rounded-xl p-4 border ${urgencyBadge[urgency(selected.nextVisit)]}`}>
-                      <p className="text-xs text-gray-500 mb-1">⏰ Następna wizyta</p>
+                      <p className="text-xs text-gray-500 mb-1"><Clock className="w-3.5 h-3.5 inline -mt-0.5" /> Następna wizyta</p>
                       <p className={`font-semibold ${urgencyText[urgency(selected.nextVisit)]}`}>
                         {fmtDate(selected.nextVisit)}
                       </p>
                       {daysUntil(selected.nextVisit) !== null && (
                         <p className="text-xs mt-0.5 text-gray-500">
                           {daysUntil(selected.nextVisit)! < 0
-                            ? `⚠️ ${Math.abs(daysUntil(selected.nextVisit)!)} dni po terminie!`
+                            ? <span className="inline-flex items-center gap-1 text-red-500 font-semibold"><AlertTriangle className="w-3.5 h-3.5" /> {Math.abs(daysUntil(selected.nextVisit)!)} dni po terminie!</span>
                             : daysUntil(selected.nextVisit) === 0
-                            ? '🔔 Dzisiaj!'
+                            ? <span className="inline-flex items-center gap-1"><Bell className="w-3.5 h-3.5" /> Dzisiaj!</span>
                             : `Za ${daysUntil(selected.nextVisit)} dni`}
                         </p>
                       )}
@@ -420,7 +425,7 @@ const emptyForm = (): Omit<Pet, 'id'> => {
                   {/* Notatki */}
                   {selected.notes && (
                     <div className="bg-amber-50 rounded-xl p-4 border border-amber-100">
-                      <p className="text-xs text-amber-500 mb-1">📝 Notatki</p>
+                      <p className="text-xs text-amber-500 mb-1"><FileText className="w-3.5 h-3.5 inline -mt-0.5" /> Notatki</p>
                       <p className="text-sm text-amber-800">{selected.notes}</p>
                     </div>
                   )}
@@ -435,7 +440,7 @@ const emptyForm = (): Omit<Pet, 'id'> => {
       <Modal
         isOpen={showForm}
         onClose={closeModal}
-        title={editingId ? '✏️ Edytuj zwierzę' : '🐾 Nowe zwierzę'}
+        title={editingId ? 'Edytuj zwierzę' : 'Nowe zwierzę'}
         maxWidth="max-w-lg"
       >
         <div className="p-5 space-y-4">
@@ -486,7 +491,7 @@ const emptyForm = (): Omit<Pet, 'id'> => {
 
               {/* Wizyty */}
               <div className="border border-gray-100 rounded-xl p-4 space-y-3 bg-gray-50">
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">🏥 Wizyty weterynaryjne</p>
+                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide"><Stethoscope className="w-3.5 h-3.5 inline -mt-0.5 mr-1" /> Wizyty weterynaryjne</p>
                 <div>
                   <label className="block text-xs text-gray-400 mb-1 ml-1">Ostatnia wizyta</label>
                   <input type="date" value={form.lastVisit}
@@ -522,7 +527,7 @@ const emptyForm = (): Omit<Pet, 'id'> => {
 
               {/* Profilaktyka */}
               <HealthFormRow
-                label="Szczepienia" icon="💉"
+                label="Szczepienia" icon={Syringe}
                 nameKey="vaccinations" dateKey="vaccinationsDate"
                 namePlaceholder="Rodzaj szczepień (np. Wścieklizna)"
                 value={form.vaccinations}
@@ -531,7 +536,7 @@ const emptyForm = (): Omit<Pet, 'id'> => {
                 onDateChange={handleHealthDateChange}
               />
               <HealthFormRow
-                label="Odrobaczenie" icon="🪱"
+                label="Odrobaczenie" icon={Worm}
                 nameKey="deworming" dateKey="dewormingDate"
                 namePlaceholder="Preparat (np. Milbemax)"
                 value={form.deworming}
@@ -540,7 +545,7 @@ const emptyForm = (): Omit<Pet, 'id'> => {
                 onDateChange={handleHealthDateChange}
               />
               <HealthFormRow
-                label="Ochrona przeciw kleszczom" icon="🕷️"
+                label="Ochrona przeciw kleszczom" icon={Bug}
                 nameKey="tickProtection" dateKey="tickProtectionDate"
                 namePlaceholder="Preparat (np. Bravecto)"
                 value={form.tickProtection}

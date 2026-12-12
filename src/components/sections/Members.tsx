@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Cake, Check, Home, Mail, PartyPopper, Pencil, Phone, Plus, Trash2, Users } from 'lucide-react';
 import { Member } from '../../types';
 import ConfirmDialog from '../ConfirmDialog';
 import Modal from '../Modal';
@@ -141,7 +142,7 @@ export default function Members({ members, setMembers, familyName, setFamilyName
           onClick={() => { setEditingMember(null); setForm(emptyForm()); setShowForm(true); }}
           className="flex items-center gap-1.5 bg-rose-500 hover:bg-rose-600 text-white px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-sm font-semibold shadow transition flex-shrink-0"
         >
-          <span className="text-lg leading-none">+</span>
+          <Plus className="w-4 h-4" />
           <span className="hidden sm:inline">Dodaj członka</span>
           <span className="sm:hidden">Dodaj</span>
         </button>
@@ -151,8 +152,8 @@ export default function Members({ members, setMembers, familyName, setFamilyName
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-xl shadow flex-shrink-0">
-              🏠
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow flex-shrink-0">
+              <Home className="w-5 h-5 text-white" />
             </div>
             <div className="min-w-0">
               <p className="text-xs text-gray-400 mb-0.5">Nazwa rodziny</p>
@@ -177,7 +178,7 @@ export default function Members({ members, setMembers, familyName, setFamilyName
                   onClick={handleSaveFamilyName}
                   className="bg-indigo-500 hover:bg-indigo-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition"
                 >
-                  ✓ Zapisz
+                  <Check className="w-3.5 h-3.5 inline -mt-0.5" /> Zapisz
                 </button>
                 <button
                   onClick={() => { setFamilyNameDraft(familyName); setEditingFamilyName(false); }}
@@ -191,7 +192,7 @@ export default function Members({ members, setMembers, familyName, setFamilyName
                 onClick={() => { setFamilyNameDraft(familyName); setEditingFamilyName(true); }}
                 className="flex items-center gap-1.5 bg-gray-100 hover:bg-indigo-50 hover:text-indigo-600 text-gray-600 px-3 py-1.5 rounded-lg text-xs font-semibold transition"
               >
-                ✏️ Edytuj nazwę
+                <Pencil className="w-3.5 h-3.5" /> Edytuj nazwę
               </button>
             )}
           </div>
@@ -218,7 +219,7 @@ export default function Members({ members, setMembers, familyName, setFamilyName
       {/* Members grid / detail */}
       {members.length === 0 ? (
         <div className="bg-white rounded-2xl border border-gray-100 py-20 text-center text-gray-400">
-          <div className="text-6xl mb-3">👨‍👩‍👧‍👦</div>
+          <Users className="w-14 h-14 mx-auto mb-3 text-gray-300" />
           <p className="font-medium">Brak członków</p>
           <p className="text-sm mt-1">Dodaj pierwszego członka rodziny</p>
         </div>
@@ -242,7 +243,7 @@ export default function Members({ members, setMembers, familyName, setFamilyName
                       <div className="flex items-center gap-2">
                         <p className="font-bold text-gray-900 truncate">{member.name}</p>
                         {days !== null && days <= 7 && (
-                          <span className="text-xs">🎂</span>
+                          <Cake className="w-3.5 h-3.5 text-rose-500" />
                         )}
                       </div>
                       <p className="text-xs text-gray-500">{member.role}</p>
@@ -281,7 +282,9 @@ export default function Members({ members, setMembers, familyName, setFamilyName
                           </div>
                           {days !== null && (
                             <p className="text-white/70 text-xs mt-1">
-                              {days === 0 ? '🎉 Dziś urodziny!' : days <= 7 ? `🎂 Urodziny za ${days} dni!` : `🎂 Urodziny za ${days} dni`}
+                              {days === 0
+                                ? <span className="inline-flex items-center gap-1"><PartyPopper className="w-3.5 h-3.5" /> Dziś urodziny!</span>
+                                : <span className="inline-flex items-center gap-1"><Cake className="w-3.5 h-3.5" /> Urodziny za {days} {days === 1 ? 'dzień' : 'dni'}{days <= 7 ? '!' : ''}</span>}
                             </p>
                           )}
                         </div>
@@ -290,11 +293,11 @@ export default function Members({ members, setMembers, familyName, setFamilyName
                         <button
                           onClick={() => openEdit(current)}
                           className="bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition"
-                        >✏️ Edytuj</button>
+                        ><Pencil className="w-3.5 h-3.5 inline -mt-0.5" /> Edytuj</button>
                         <button
                           onClick={() => setConfirmId(current.id)}
                           className="bg-white/20 hover:bg-red-500/70 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition"
-                        >🗑 Usuń</button>
+                        ><Trash2 className="w-3.5 h-3.5 inline -mt-0.5" /> Usuń</button>
                       </div>
                     </div>
                   </div>
@@ -304,19 +307,19 @@ export default function Members({ members, setMembers, familyName, setFamilyName
                     <div className="grid grid-cols-2 gap-4">
                       {current.email && (
                         <div className="bg-gray-50 rounded-xl p-4">
-                          <p className="text-xs text-gray-500 mb-1">📧 Email</p>
+                          <p className="text-xs text-gray-500 mb-1"><Mail className="w-3.5 h-3.5 inline -mt-0.5" /> Email</p>
                           <p className="font-semibold text-gray-900 text-sm break-all">{current.email}</p>
                         </div>
                       )}
                       {current.phone && (
                         <div className="bg-gray-50 rounded-xl p-4">
-                          <p className="text-xs text-gray-500 mb-1">📱 Telefon</p>
+                          <p className="text-xs text-gray-500 mb-1"><Phone className="w-3.5 h-3.5 inline -mt-0.5" /> Telefon</p>
                           <p className="font-semibold text-gray-900 text-sm">{current.phone}</p>
                         </div>
                       )}
                       {current.birthday && (
                         <div className="bg-gray-50 rounded-xl p-4">
-                          <p className="text-xs text-gray-500 mb-1">🎂 Data urodzin</p>
+                          <p className="text-xs text-gray-500 mb-1"><Cake className="w-3.5 h-3.5 inline -mt-0.5" /> Data urodzin</p>
                           <p className="font-semibold text-gray-900 text-sm">{fmtDate(current.birthday)}</p>
                         </div>
                       )}
@@ -324,7 +327,7 @@ export default function Members({ members, setMembers, familyName, setFamilyName
 
                     {resp.length > 0 && (
                       <div>
-                        <p className="text-xs text-gray-500 mb-2">🏠 Obowiązki domowe</p>
+                        <p className="text-xs text-gray-500 mb-2"><Home className="w-3.5 h-3.5 inline -mt-0.5" /> Obowiązki domowe</p>
                         <div className="flex flex-wrap gap-2">
                           {resp.map((r, i) => (
                             <span key={i} className="bg-rose-50 text-rose-700 text-xs px-3 py-1.5 rounded-xl font-medium border border-rose-100">
@@ -346,7 +349,7 @@ export default function Members({ members, setMembers, familyName, setFamilyName
       <Modal
         isOpen={showForm}
         onClose={() => { setShowForm(false); setEditingMember(null); setForm(emptyForm()); }}
-        title={editingMember ? '✏️ Edytuj członka' : '👤 Nowy członek rodziny'}
+        title={editingMember ? 'Edytuj członka' : 'Nowy członek rodziny'}
         maxWidth="max-w-lg"
       >
         <div className="p-5 space-y-4">

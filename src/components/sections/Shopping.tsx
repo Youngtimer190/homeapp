@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BarChart3, Check, List, Pencil, PartyPopper, Plus, ShoppingCart, ShoppingBag, Trash2, Undo2 } from 'lucide-react';
 import { ShoppingList, ShoppingItem } from '../../types';
 import ConfirmDialog from '../ConfirmDialog';
 
@@ -148,7 +149,7 @@ export default function Shopping({ lists, setLists }: Props) {
       {/* Header */}
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-xl sm:text-2xl font-bold text-gray-900">🛒 Lista zakupów</h2>
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-900"><ShoppingCart className="w-5 h-5 inline -mt-1 text-teal-600" /> Lista zakupów</h2>
           <p className="text-sm text-gray-500 mt-0.5 hidden sm:block">Zarządzaj listami zakupów dla całej rodziny</p>
         </div>
         <button
@@ -178,7 +179,7 @@ export default function Shopping({ lists, setLists }: Props) {
                     : 'bg-white text-gray-600 border-gray-200 hover:border-teal-300 hover:text-teal-700'
                 }`}
               >
-                <span>🛒</span>
+                <ShoppingCart className="w-4 h-4" />
                 <span>{list.name}</span>
                 {total > 0 && (
                   <span className={`text-xs px-1.5 py-0.5 rounded-full font-semibold ${
@@ -193,7 +194,7 @@ export default function Shopping({ lists, setLists }: Props) {
         </div>
       ) : (
         <div className="bg-white rounded-2xl border border-dashed border-gray-300 p-16 text-center">
-          <div className="text-6xl mb-4">🛒</div>
+          <ShoppingCart className="w-16 h-16 mx-auto mb-4 text-gray-300" />
           <h3 className="text-lg font-semibold text-gray-700 mb-2">Brak list zakupów</h3>
           <p className="text-gray-400">Kliknij "Dodaj listę" powyżej, aby utworzyć pierwszą listę</p>
         </div>
@@ -211,24 +212,30 @@ export default function Shopping({ lists, setLists }: Props) {
                   <h3 className="text-lg font-bold text-gray-900">{selectedList.name}</h3>
                   <p className="text-xs text-gray-400 mt-0.5">Utworzona: {new Date(selectedList.createdAt).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric' })}</p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <button
                     onClick={handleOpenAddItem}
-                    className="flex items-center gap-1.5 px-3 py-2 bg-teal-600 text-white text-xs rounded-xl hover:bg-teal-700 transition font-medium"
+                    title="Dodaj produkt"
+                    aria-label="Dodaj produkt"
+                    className="w-9 h-9 flex items-center justify-center rounded-xl bg-teal-600 text-white hover:bg-teal-700 transition shadow-sm"
                   >
-                    <span>+</span> Dodaj produkt
+                    <Plus className="w-4 h-4" />
                   </button>
                   <button
                     onClick={handleOpenEditList}
-                    className="flex items-center gap-1.5 px-3 py-2 bg-orange-500 text-white text-xs rounded-xl hover:bg-orange-600 transition font-medium"
+                    title="Edytuj listę"
+                    aria-label="Edytuj listę"
+                    className="w-9 h-9 flex items-center justify-center rounded-xl bg-orange-100 text-orange-600 hover:bg-orange-200 transition shadow-sm"
                   >
-                    ✏️ Edytuj
+                    <Pencil className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => setConfirmListId(selectedList.id)}
-                    className="flex items-center gap-1.5 px-3 py-2 bg-red-500 text-white text-xs rounded-xl hover:bg-red-600 transition font-medium"
+                    title="Usuń listę"
+                    aria-label="Usuń listę"
+                    className="w-9 h-9 flex items-center justify-center rounded-xl bg-red-100 text-red-600 hover:bg-red-200 transition shadow-sm"
                   >
-                    🗑 Usuń
+                    <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
               </div>
@@ -268,13 +275,13 @@ export default function Shopping({ lists, setLists }: Props) {
                       onClick={handleUncheckAll}
                       className="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-500 hover:bg-gray-100 transition"
                     >
-                      ↩ Odznacz wszystkie
+                      <Undo2 className="w-3.5 h-3.5 inline -mt-0.5" /> Odznacz wszystkie
                     </button>
                     <button
                       onClick={handleDeleteChecked}
                       className="px-3 py-1.5 rounded-lg text-xs font-medium text-red-500 hover:bg-red-50 transition"
                     >
-                      🗑 Usuń kupione
+                      <Trash2 className="w-3.5 h-3.5 inline -mt-0.5" /> Usuń kupione
                     </button>
                   </div>
                 )}
@@ -284,9 +291,9 @@ export default function Shopping({ lists, setLists }: Props) {
             {/* Items list */}
             {filteredItems.length === 0 ? (
               <div className="bg-white rounded-2xl border border-dashed border-gray-200 p-12 text-center">
-                <div className="text-4xl mb-3">{filter === 'done' ? '✅' : '🛍️'}</div>
+                <div className="flex justify-center mb-3">{filter === 'done' ? <Check className="w-10 h-10 text-teal-500" /> : <ShoppingBag className="w-10 h-10 text-gray-300" />}</div>
                 <p className="text-gray-500 font-medium">
-                  {filter === 'done' ? 'Nic jeszcze nie kupione' : filter === 'pending' ? 'Wszystko kupione! 🎉' : 'Lista jest pusta'}
+                  {filter === 'done' ? 'Nic jeszcze nie kupione' : filter === 'pending' ? 'Wszystko kupione!' : 'Lista jest pusta'}
                 </p>
                 {filter === 'all' && (
                   <button
@@ -314,7 +321,7 @@ export default function Shopping({ lists, setLists }: Props) {
                             : 'border-gray-300 hover:border-teal-400'
                         }`}
                       >
-                        {item.checked && <span className="text-xs">✓</span>}
+                        {item.checked && <Check className="w-3 h-3" />}
                       </button>
 
                       {/* Name & quantity */}
@@ -336,15 +343,19 @@ export default function Shopping({ lists, setLists }: Props) {
                         <div className="flex items-center gap-2 ml-3 flex-shrink-0">
                            <button
                              onClick={() => handleOpenEditItem(item)}
-                             className="text-xs px-3 py-1.5 rounded-lg bg-orange-500 text-white hover:bg-orange-600 font-medium transition shadow-sm"
+                             title="Edytuj produkt"
+                             aria-label="Edytuj produkt"
+                             className="w-8 h-8 flex items-center justify-center rounded-lg bg-orange-100 text-orange-600 hover:bg-orange-200 transition shadow-sm"
                            >
-                             ✏️ Edytuj
+                             <Pencil className="w-3.5 h-3.5" />
                            </button>
                           <button
                             onClick={() => setConfirmItemId(item.id)}
-                            className="text-xs px-3 py-1.5 rounded-lg bg-red-500 text-white hover:bg-red-600 font-medium transition shadow-sm"
+                            title="Usuń produkt"
+                            aria-label="Usuń produkt"
+                            className="w-8 h-8 flex items-center justify-center rounded-lg bg-red-100 text-red-600 hover:bg-red-200 transition shadow-sm"
                           >
-                            🗑 Usuń
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
                     </div>
@@ -358,7 +369,7 @@ export default function Shopping({ lists, setLists }: Props) {
           <div className="space-y-4">
             {/* Stats card */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-              <h4 className="font-semibold text-gray-800 mb-4">📊 Podsumowanie</h4>
+              <h4 className="font-semibold text-gray-800 mb-4"><BarChart3 className="w-4 h-4 inline -mt-0.5 text-gray-500" /> Podsumowanie</h4>
               <div className="space-y-3">
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-gray-500">Wszystkich produktów</span>
@@ -376,7 +387,7 @@ export default function Shopping({ lists, setLists }: Props) {
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-gray-500">Ukończono</span>
                     <span className={`font-bold text-lg ${progress === 100 ? 'text-teal-600' : 'text-gray-800'}`}>
-                      {progress}% {progress === 100 ? '🎉' : ''}
+                      {progress}%{progress === 100 ? ' ' : ''}<PartyPopper className="w-4 h-4 inline -mt-0.5 text-teal-600" />
                     </span>
                   </div>
                 </div>
@@ -385,7 +396,7 @@ export default function Shopping({ lists, setLists }: Props) {
 
             {/* All lists overview */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-              <h4 className="font-semibold text-gray-800 mb-4">🗂 Wszystkie listy</h4>
+              <h4 className="font-semibold text-gray-800 mb-4"><List className="w-4 h-4 inline -mt-0.5 text-gray-500" /> Wszystkie listy</h4>
               <div className="space-y-2">
                 {lists.map(list => {
                   const done = list.items.filter(i => i.checked).length;
@@ -427,7 +438,7 @@ export default function Shopping({ lists, setLists }: Props) {
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md">
             <div className="flex items-center justify-between p-6 border-b border-gray-100">
               <h3 className="text-lg font-bold text-gray-900">
-                {editingList ? '✏️ Edytuj listę' : '🛒 Nowa lista zakupów'}
+                {editingList ? 'Edytuj listę' : 'Nowa lista zakupów'}
               </h3>
               <button onClick={() => { setShowListModal(false); setEditingList(null); }} className="text-gray-400 hover:text-gray-600 text-xl">✕</button>
             </div>
@@ -467,7 +478,7 @@ export default function Shopping({ lists, setLists }: Props) {
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md">
             <div className="flex items-center justify-between p-6 border-b border-gray-100">
               <h3 className="text-lg font-bold text-gray-900">
-                {editingItem ? '✏️ Edytuj produkt' : '+ Dodaj produkt'}
+                {editingItem ? 'Edytuj produkt' : 'Dodaj produkt'}
               </h3>
               <button onClick={() => setShowItemModal(false)} className="text-gray-400 hover:text-gray-600 text-xl">✕</button>
             </div>

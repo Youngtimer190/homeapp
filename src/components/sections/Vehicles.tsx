@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Car, CheckCircle2, Clock, FileText, Hash, KeyRound, Landmark, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { Vehicle } from '../../types';
 import ConfirmDialog from '../ConfirmDialog';
 import Modal from '../Modal';
@@ -123,7 +124,7 @@ export default function Vehicles({ vehicles, setVehicles }: Props) {
           onClick={openAdd}
           className="flex items-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-sm font-semibold shadow transition flex-shrink-0"
         >
-          <span className="text-lg leading-none">+</span>
+          <Plus className="w-4 h-4" />
           <span className="hidden sm:inline">Dodaj pojazd</span>
           <span className="sm:hidden">Dodaj</span>
         </button>
@@ -131,7 +132,7 @@ export default function Vehicles({ vehicles, setVehicles }: Props) {
 
       {vehicles.length === 0 ? (
         <div className="bg-white rounded-2xl border border-gray-100 py-20 text-center text-gray-400">
-          <div className="text-6xl mb-3">🚗</div>
+          <Car className="w-14 h-14 mx-auto mb-3 text-gray-300" />
           <p className="font-medium">Brak pojazdów</p>
           <p className="text-sm mt-1">Dodaj swój pierwszy pojazd</p>
         </div>
@@ -146,8 +147,8 @@ export default function Vehicles({ vehicles, setVehicles }: Props) {
                 className={`w-full text-left rounded-2xl border p-4 transition hover:shadow-md ${selected?.id === v.id ? 'border-violet-300 bg-violet-50 shadow' : 'border-gray-100 bg-white'}`}
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl bg-violet-100 border-2 border-violet-200">
-                    🚗
+                  <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-violet-100 border-2 border-violet-200">
+                    <Car className="w-6 h-6 text-violet-600" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-gray-900 truncate">{v.name || `${v.brand} ${v.model}`}</p>
@@ -173,17 +174,17 @@ export default function Vehicles({ vehicles, setVehicles }: Props) {
                     <div>
                       <h3 className="text-2xl font-bold">{selected.name || `${selected.brand} ${selected.model}`}</h3>
                       <p className="text-white/80 mt-1">{selected.brand} {selected.model} · {selected.year} · {selected.fuelType}</p>
-                      <p className="text-white/70 text-sm mt-1">🔢 {selected.licensePlate}</p>
+                      <p className="text-white/70 text-sm mt-1"><Hash className="w-3.5 h-3.5 inline -mt-0.5" /> {selected.licensePlate}</p>
                     </div>
                     <div className="flex flex-col gap-2 w-full">
                       <button
                         onClick={() => openEdit(selected)}
                         className="bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition"
-                      >✏️ Edytuj</button>
+                      ><Pencil className="w-3.5 h-3.5 inline -mt-0.5" /> Edytuj</button>
                        <button
                          onClick={() => { setConfirmId(selected.id); window.scrollTo(0, 0); }}
                          className="bg-white/20 hover:bg-red-500/70 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition"
-                       >🗑 Usuń</button>
+                       ><Trash2 className="w-3.5 h-3.5 inline -mt-0.5" /> Usuń</button>
                     </div>
                   </div>
                 </div>
@@ -192,13 +193,13 @@ export default function Vehicles({ vehicles, setVehicles }: Props) {
                 <div className="p-6 grid grid-cols-2 gap-4">
                   {selected.unlimitedInspection ? (
                     <div className="rounded-xl p-4 bg-violet-50">
-                      <p className="text-xs mb-1 text-violet-500 opacity-70">⏰ Następne badanie techniczne</p>
+                      <p className="text-xs mb-1 text-violet-500 opacity-70"><Clock className="w-3.5 h-3.5 inline -mt-0.5" /> Następne badanie techniczne</p>
                       <p className="font-semibold text-violet-700">Bezterminowe</p>
                       <p className="text-xs mt-0.5 text-violet-500">Brak wymaganego terminu</p>
                     </div>
                   ) : (
                     <div className={`rounded-xl p-4 ${urgencyBadge[urgency(selected.nextService)]}`}>
-                      <p className="text-xs mb-1 opacity-70">⏰ Następne badanie techniczne</p>
+                      <p className="text-xs mb-1 opacity-70"><Clock className="w-3.5 h-3.5 inline -mt-0.5" /> Następne badanie techniczne</p>
                       <p className={`font-semibold ${urgencyClass[urgency(selected.nextService)]}`}>
                         {fmtDate(selected.nextService)}
                       </p>
@@ -212,7 +213,7 @@ export default function Vehicles({ vehicles, setVehicles }: Props) {
                     </div>
                   )}
                   <div className={`rounded-xl p-4 ${urgencyBadge[urgency(selected.insurance)]}`}>
-                    <p className="text-xs mb-1 opacity-70">🛡️ Ubezpieczenie do</p>
+                    <p className="text-xs mb-1 opacity-70"><ShieldCheck className="w-3.5 h-3.5 inline -mt-0.5" /> Ubezpieczenie do</p>
                     <p className={`font-semibold ${urgencyClass[urgency(selected.insurance)]}`}>
                       {fmtDate(selected.insurance)}
                     </p>
@@ -225,13 +226,13 @@ export default function Vehicles({ vehicles, setVehicles }: Props) {
                     )}
                   </div>
 <div className="bg-gray-50 rounded-xl p-4 col-span-2">
-<p className="text-xs text-gray-500 mb-1">🔑 Numer VIN</p>
+<p className="text-xs text-gray-500 mb-1"><KeyRound className="w-3.5 h-3.5 inline -mt-0.5" /> Numer VIN</p>
 <p className="font-semibold text-gray-900">{selected.vin || '—'}</p>
 </div>
 <div className="bg-gray-50 rounded-xl p-4 col-span-2">
-<p className="text-xs text-gray-500 mb-1">🏛️ Towarzystwo ubezpieczeniowe</p>
+<p className="text-xs text-gray-500 mb-1"><Landmark className="w-3.5 h-3.5 inline -mt-0.5" /> Towarzystwo ubezpieczeniowe</p>
 <p className="font-semibold text-gray-900">{selected.insuranceCompany || '—'}</p>
-<p className="text-xs text-gray-500 mb-1 mt-2">📄 Numer polisy</p>
+<p className="text-xs text-gray-500 mb-1 mt-2"><FileText className="w-3.5 h-3.5 inline -mt-0.5" /> Numer polisy</p>
 <p className="font-semibold text-gray-900">{selected.policyNumber || '—'}</p>
 </div>
                 </div>
@@ -242,7 +243,7 @@ export default function Vehicles({ vehicles, setVehicles }: Props) {
       )}
 
       {/* Modal – dodaj / edytuj */}
-      <Modal isOpen={showForm} onClose={closeModal} title={editingId ? '✏️ Edytuj pojazd' : '🚗 Nowy pojazd'} maxWidth="max-w-lg">
+      <Modal isOpen={showForm} onClose={closeModal} title={editingId ? 'Edytuj pojazd' : 'Nowy pojazd'} maxWidth="max-w-lg">
             <div className="p-5 space-y-4">
 
                {/* Nazwa / przezwisko */}
@@ -338,7 +339,7 @@ export default function Vehicles({ vehicles, setVehicles }: Props) {
                 </div>
                 <span className="text-sm font-medium text-gray-700">Badanie bezterminowe</span>
                 {form.unlimitedInspection && (
-                  <span className="text-xs bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full font-semibold">✓ Aktywne</span>
+                  <span className="text-xs bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full font-semibold inline-flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> Aktywne</span>
                 )}
               </label>
 
