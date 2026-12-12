@@ -154,18 +154,12 @@ export default function AuthScreen({ onSuccess, onDemoMode }: Props) {
     <div
       className="min-h-dvh flex flex-col items-center relative"
       style={{
-        background: [
-          'radial-gradient(560px 480px at 12% 8%, #d5dae5 0%, rgba(213,218,229,0) 100%)',
-          'radial-gradient(700px 560px at 96% 12%, #ccd6e7 0%, rgba(204,214,231,0) 100%)',
-          'radial-gradient(900px 700px at 30% 35%, #eef1f6 0%, rgba(238,241,246,0) 100%)',
-          'radial-gradient(800px 600px at 75% 75%, #f0f3f8 0%, rgba(240,243,248,0) 100%)',
-          'linear-gradient(180deg, #dde3ed 0%, #e3e8f1 55%, #e6ebf3 100%)',
-        ].join(', '),
+        background: 'linear-gradient(165deg, #cfd7e5 0%, #d7dde9 35%, #dee4ee 70%, #e3e8f0 100%)',
         paddingTop: 'env(safe-area-inset-top, 0px)',
         paddingBottom: 'env(safe-area-inset-bottom, 0px)',
       }}
     >
-      {/* Miękkie białe fale z referencji — warstwa dekoracyjna */}
+      {/* Duże białe łuki z referencji design/authscreen.png — półprzezroczyste koła, miękka krawędź */}
       <svg
         aria-hidden="true"
         className="absolute inset-0 w-full h-full pointer-events-none"
@@ -173,27 +167,17 @@ export default function AuthScreen({ onSuccess, onDemoMode }: Props) {
         preserveAspectRatio="xMidYMid slice"
       >
         <defs>
-          <filter id="wave-blur" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="18" />
+          <filter id="soft-edge" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="14" />
           </filter>
         </defs>
-        {/* duża jasna fala od lewego dołu */}
-        <path
-          d="M -100 908 L -100 620 Q 380 380 900 620 Q 1300 800 1830 700 L 1830 908 Z"
-          fill="#ffffff"
-          opacity="0.45"
-          filter="url(#wave-blur)"
-        />
-        {/* jaśniejszy pas / krzywa od prawego górnego rogu */}
-        <path
-          d="M 1831 -20 L 1380 -20 Q 1230 260 1520 520 Q 1720 690 1831 700 Z"
-          fill="#ffffff"
-          opacity="0.4"
-          filter="url(#wave-blur)"
-        />
+        {/* łuk górny — wielkie koło nad ekranem, rozjaśnia lewą górę i środek */}
+        <circle cx="349" cy="-350" r="1134" fill="#ffffff" opacity="0.42" filter="url(#soft-edge)" />
+        {/* łuk dolny — koło pod lewym dołem, jasny łuk przez dół ekranu */}
+        <circle cx="580" cy="1302" r="784" fill="#ffffff" opacity="0.5" filter="url(#soft-edge)" />
       </svg>
 
-      <div className="w-full max-w-[520px] px-4 pt-[38px] pb-10" style={{ transform: 'translateX(1px) scale(0.9)', transformOrigin: 'top center' }}>
+      <div className="w-full max-w-[520px] px-4 pt-[38px] pb-10" style={{ zoom: 0.9, transform: 'translateX(1px)' }}>
 
         {/* Logo */}
         <div className="text-center mb-[44px]">
@@ -206,33 +190,38 @@ export default function AuthScreen({ onSuccess, onDemoMode }: Props) {
           >
             <Home className="w-10 h-10 text-white" strokeWidth={2.2} />
           </div>
-          <h1 className="mt-[14px] text-[28px] font-bold text-slate-900 leading-tight">Dom Manager</h1>
-          <p className="text-[18px] text-slate-600 mt-1.5">Zarządzaj swoim domem w jednym miejscu</p>
+          <h1 className="mt-[14px] text-[24px] font-bold text-slate-900 leading-tight">Dom Manager</h1>
+          <p className="text-[16px] text-slate-600 mt-1.5">Zarządzaj swoim domem w jednym miejscu</p>
         </div>
 
         {isSupabaseConfigured ? (
-          <div className="bg-[#f1f3f8] rounded-[20px] overflow-hidden" style={{ boxShadow: '0 18px 45px rgba(30,41,80,0.10)' }}>
+          <div
+            className="bg-white/60 backdrop-blur-2xl border border-white/60 rounded-[20px] overflow-hidden"
+            style={{ boxShadow: '0 18px 45px rgba(30,41,80,0.10)' }}
+          >
 
-            {/* Tabs — ukryj przy reset */}
+            {/* Tabs — szklane segmenty; ukryj przy reset */}
             {mode !== 'reset' && (
-              <div className="flex bg-white border-b border-[#e4e8ef]">
+              <div className="flex gap-2 mx-5 mt-5 mb-3 rounded-full p-1.5 bg-white/20 backdrop-blur-md border border-white/45" style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 2px rgba(15,23,42,0.06)' }}>
                 {(['login', 'register'] as const).map((m) => (
                   <button
                     key={m}
                     onClick={() => switchMode(m)}
-                    className={`flex-1 h-[62px] flex items-center justify-center gap-2.5 text-[15px] font-semibold transition-colors relative ${
+                    className={`flex-1 h-[52px] flex items-center justify-center gap-2.5 text-[15px] font-semibold rounded-full transition-all border ${
                       mode === m
-                        ? 'text-slate-900'
-                        : 'text-slate-500 hover:text-slate-700'
+                        ? 'text-slate-800 bg-white/55 border-white/80 shadow-[0_4px_14px_rgba(15,23,42,0.10)]'
+                        : 'text-slate-600 bg-white/5 border-white/30 hover:bg-white/30'
                     }`}
+                    style={
+                      mode === m
+                        ? { backgroundImage: 'linear-gradient(180deg, rgba(255,255,255,0.6) 0%, rgba(233,238,245,0.5) 100%)' }
+                        : undefined
+                    }
                   >
                     {m === 'login'
                       ? <KeyRound className="w-[18px] h-[18px]" />
                       : <Sparkles className="w-[18px] h-[18px]" />}
                     {m === 'login' ? 'Logowanie' : 'Rejestracja'}
-                    {mode === m && (
-                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#5b9cf6]" />
-                    )}
                   </button>
                 ))}
               </div>
@@ -336,7 +325,7 @@ export default function AuthScreen({ onSuccess, onDemoMode }: Props) {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-[54px] flex items-center justify-center gap-2.5 rounded-xl text-white text-[17px] font-bold transition disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full h-[54px] flex items-center justify-center gap-2.5 rounded-xl text-white text-[17px] font-bold transition disabled:opacity-60 disabled:cursor-not-allowed [text-rendering:optimizeLegibility] [WebkitFontSmoothing:antialiased] [fontVariantLigatures:none] "
                 style={{
                   background: 'linear-gradient(95deg, #2b63d0 0%, #3573e4 55%, #3d80ee 100%)',
                   boxShadow: '0 4px 14px rgba(51,119,230,0.25)',
