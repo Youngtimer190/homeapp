@@ -110,7 +110,7 @@ Deno.serve(async (req) => {
         try {
           await webpush.sendNotification(
             { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-            JSON.stringify({ title: "Dobre rano ☀️", body, url: "/" }),
+            JSON.stringify({ title: "Dzień dobry ☀️", body, url: "/" }),
           );
           userDelivered++;
           await db.from("push_send_log").insert({
