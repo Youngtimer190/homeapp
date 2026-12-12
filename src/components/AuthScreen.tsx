@@ -190,7 +190,7 @@ export default function AuthScreen({ onSuccess, onDemoMode }: Props) {
           >
             <Home className="w-10 h-10 text-white" strokeWidth={2.2} />
           </div>
-          <h1 className="mt-[14px] text-[24px] font-bold text-slate-900 leading-tight">Dom Manager</h1>
+          <h1 className="mt-[8px] text-[24px] font-bold text-slate-900 leading-tight">Dom Manager</h1>
           <p className="text-[16px] text-slate-600 mt-1.5">Zarządzaj swoim domem w jednym miejscu</p>
         </div>
 
